@@ -74,7 +74,7 @@ This project is released under the **MIT License** — free to use, modify, and 
 ## 🧑‍💻 Author
 
 **[@BR1JM0H4N](https://github.com/BR1JM0H4N)**
-Made with ❤️ using HTML, Tailwind, and JavaScript.
+Made with ❤️ using HTML and JavaScript.
 
 ---
 
