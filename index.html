@@ -421,6 +421,34 @@ border-radius: var(--md-sys-shape-corner-small);
 
 .hidden {
 display: none !important;
+
+      .visitor-counter {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: var(--md-sys-color-surface-container-highest);
+      border-radius: var(--md-sys-shape-corner-large);
+      box-shadow: var(--md-sys-elevation-1);
+    }
+    
+    .visitor-counter-label {
+      font: var(--md-sys-typescale-label-medium);
+      color: var(--md-sys-color-on-surface-variant);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .visitor-counter-badge {
+      display: flex;
+      align-items: center;
+    }
+    
+    .visitor-counter-badge img {
+      height: 20px;
+      border-radius: var(--md-sys-shape-corner-extra-small);
+    }
 }
 </style>
 </head>
@@ -711,5 +739,18 @@ combineBtn.innerHTML = '<i class="fa-solid fa-arrows-left-right"></i> Combine';
 }
 }
 </script>
+
+  <div class="footer">
+      <div class="visitor-counter">
+        <span class="visitor-counter-label">
+          <i class="fa-solid fa-eye"></i>
+          Visitors
+        </span>
+        <div class="visitor-counter-badge">
+          <img src="https://hits.seeyoufarm.com/api/count/incr/badge.svg?url=https%3A%2F%2Fbr1jm0h4n.github.io%2Fimage-combine%2F&count_bg=%23A8C7FA&title_bg=%23004494&icon=github.svg&icon_color=%23E7E7E7&title=views&edge_flat=false" alt="Visitor Count" />
+        </div>
+      </div>
+    </div>
+</div>
 </body>
 </html>
