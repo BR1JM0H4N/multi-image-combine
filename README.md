@@ -57,12 +57,7 @@ Simply open `index.html` in your browser.
 
 ## 🧪 Example
 
-| Horizontal Combine                                                                                             | Vertical Combine                                                                                           |
-| -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| ![horizontal example](https://raw.githubusercontent.com/BR1JM0H4N/image-combiner/main/examples/horizontal.png) | ![vertical example](https://raw.githubusercontent.com/BR1JM0H4N/image-combiner/main/examples/vertical.png) |
-
-*(Add example images to `/examples/` folder in your repo.)*
-
+📸 have clicked some screenshots, will upload when they get developed 🤣
 ---
 
 ## 📜 License
