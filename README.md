@@ -1,3 +1,32 @@
+<p align="center">
+  <a href="https://br1jm0h4n.github.io/image-combine/">
+    <img src="https://img.shields.io/badge/Live%20Demo-Visit%20Now-0ea5e9?style=for-the-badge&logo=google-chrome&logoColor=white" alt="Live Demo">
+  </a>
+  <a href="https://github.com/BR1JM0H4N/image-combine/stargazers">
+    <img src="https://img.shields.io/github/stars/BR1JM0H4N/image-combine?style=for-the-badge&color=yellow" alt="Stars">
+  </a>
+  <a href="https://github.com/BR1JM0H4N/image-combine/forks">
+    <img src="https://img.shields.io/github/forks/BR1JM0H4N/image-combine?style=for-the-badge&color=brightgreen" alt="Forks">
+  </a>
+  <a href="https://github.com/BR1JM0H4N/image-combine/issues">
+    <img src="https://img.shields.io/github/issues/BR1JM0H4N/image-combine?style=for-the-badge&color=orange" alt="Issues">
+  </a>
+  <a href="https://github.com/BR1JM0H4N/image-combine/blob/main/LICENSE">
+    <img src="https://img.shields.io/github/license/BR1JM0H4N/image-combine?style=for-the-badge&color=blue" alt="License">
+  </a>
+  <a href="https://github.com/BR1JM0H4N/image-combine">
+    <img src="https://img.shields.io/github/repo-size/BR1JM0H4N/image-combine?style=for-the-badge&color=9f7aea" alt="Repo size">
+  </a>
+  <a href="https://github.com/BR1JM0H4N/image-combine/commits/main">
+    <img src="https://img.shields.io/github/last-commit/BR1JM0H4N/image-combine?style=for-the-badge&color=f97316" alt="Last Commit">
+  </a>
+  <a href="https://github.com/topics/html">
+    <img src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white" alt="HTML5">
+  </a>
+  <a href="https://github.com/topics/javascript">
+    <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript">
+  </a>
+</p>
 
 # 🖼️ Image Combiner (HTML + Font Awesome)
 
