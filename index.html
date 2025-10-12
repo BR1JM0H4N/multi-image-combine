@@ -422,6 +422,35 @@ border-radius: var(--md-sys-shape-corner-small);
 .hidden {
 display: none !important;
 }
+  .visitor-counter-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: var(--md-sys-typescale-label-large);
+  color: var(--md-sys-color-primary);
+  background: var(--md-sys-color-surface-container-highest);
+  padding: 8px 18px;
+  border-radius: var(--md-sys-shape-corner-large);
+  box-shadow: var(--md-sys-elevation-1);
+  margin-top: 16px;
+  margin-bottom: 4px;
+  width: fit-content;
+}
+
+.visitor-counter-label {
+  font-weight: 500;
+  color: var(--md-sys-color-secondary);
+  letter-spacing: 0.5px;
+}
+
+.visitor-counter-value .websiteoutcounter {
+  font-weight: bold;
+  font-size: 1.25rem;
+  color: var(--md-sys-color-primary);
+  background: transparent !important;
+  border: none !important;
+  padding: 0 8px;
+}
 </style>
 </head>
 <body>
@@ -434,13 +463,17 @@ Image Combiner
 <div class="app-bar-subtitle">
 Preserves aspect ratio · No quality loss (unless canvas limits)
 </div>
-<a href="https://github.com/BR1JM0H4N/image-combine.git" target="_blank" rel="noopener noreferrer" class="github-link">
-<i class="fa-brands fa-github"></i>
-BR1JM0H4N
+  <a href="https://github.com/BR1JM0H4N/image-combine.git" target="_blank" rel="noopener noreferrer" class="github-link">
+  <i class="fa-brands fa-github"></i>
+  BR1JM0H4N
 </a>
-  <br>
-  <h4 You're visitor no:: &nbsp  />     <script type="text/javascript" src="https://counter.websiteout.com/js/7/6/15/0"></script>
-    
+<br>
+<div class="visitor-counter-row">
+  <span class="visitor-counter-label">You're visitor no:</span>
+  <span class="visitor-counter-value">
+    <script type="text/javascript" src="https://counter.websiteout.com/js/7/6/15/0"></script>
+  </span>
+</div>
 </div>
 
 <div class="content">
