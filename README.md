@@ -56,8 +56,12 @@ Simply open `index.html` in your browser.
 ---
 
 ## 🧪 Example
+[Demo](https://br1jm0h4n.github.io/image-combine/)
+
+## screenshots 
 
 📸 have clicked some screenshots, will upload when they get developed 🤣
+
 ---
 
 ## 📜 License
