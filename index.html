@@ -71,6 +71,10 @@
 margin: 0;
 padding: 0;
 box-sizing: border-box;
+  /* Completely hide the tap highlight */
+
+  -webkit-tap-highlight-color: transparent;
+
 }
 
 body {
@@ -317,13 +321,20 @@ text-decoration: none;
 box-shadow: var(--md-sys-elevation-1);
 }
 
+.btn {
+  transition: all 0.15s ease;
+  box-shadow: var(--md-sys-elevation-1);
+  transform: scale(1);
+}
+
 .btn:hover {
-box-shadow: var(--md-sys-elevation-2);
-transform: translateY(-1px);
+  box-shadow: var(--md-sys-elevation-3);
+  transform: translateY(-2px) scale(1.03);
 }
 
 .btn:active {
-transform: translateY(0);
+  transform: translateY(0) scale(0.97);
+  box-shadow: var(--md-sys-elevation-1);
 }
 
 .btn-primary {
