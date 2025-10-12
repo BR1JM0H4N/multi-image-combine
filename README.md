@@ -54,13 +54,11 @@ Simply open `index.html` in your browser.
 6. Hit **Download** to save your merged image.
 
 ---
+#### [Live Demo](https://br1jm0h4n.github.io/image-combine/)
 
-## 🧪 Example
-[Demo](https://br1jm0h4n.github.io/image-combine/)
+## demonstration 
 
-## screenshots 
-
-📸 have clicked some screenshots, will upload when they get developed 🤣
+https://github.com/user-attachments/assets/a7012b26-c850-498f-8d71-d8323cf52591
 
 ---
 
