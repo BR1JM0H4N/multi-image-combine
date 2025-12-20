@@ -1,751 +1,365 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Image Combiner — Horizontal or Vertical</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
-<style>
-:root {
-/* Material You Dark Theme Colors */
---md-sys-color-primary: #A8C7FA;
---md-sys-color-on-primary: #002E6B;
---md-sys-color-primary-container: #004494;
---md-sys-color-on-primary-container: #D6E3FF;
-
---md-sys-color-secondary: #BCC7DC;
---md-sys-color-on-secondary: #273141;
---md-sys-color-secondary-container: #3D4758;
---md-sys-color-on-secondary-container: #D8E3F8;
-
---md-sys-color-tertiary: #D9BCDF;
---md-sys-color-on-tertiary: #3E2845;
---md-sys-color-tertiary-container: #553E5D;
---md-sys-color-on-tertiary-container: #F5DBFB;
-
---md-sys-color-error: #FFB4AB;
---md-sys-color-on-error: #690005;
---md-sys-color-error-container: #93000A;
---md-sys-color-on-error-container: #FFDAD6;
-
---md-sys-color-background: #1A1C1E;
---md-sys-color-on-background: #E2E2E5;
---md-sys-color-surface: #1A1C1E;
---md-sys-color-on-surface: #E2E2E5;
---md-sys-color-surface-variant: #43474E;
---md-sys-color-on-surface-variant: #C3C6CF;
-
---md-sys-color-outline: #8D9199;
---md-sys-color-outline-variant: #43474E;
---md-sys-color-surface-container-lowest: #0F1113;
---md-sys-color-surface-container-low: #1A1C1E;
---md-sys-color-surface-container: #1E2022;
---md-sys-color-surface-container-high: #282A2C;
---md-sys-color-surface-container-highest: #333537;
-
-/* Elevations */
---md-sys-elevation-1: 0 1px 2px rgba(0,0,0,0.3), 0 1px 3px 1px rgba(0,0,0,0.15);
---md-sys-elevation-2: 0 1px 2px rgba(0,0,0,0.3), 0 2px 6px 2px rgba(0,0,0,0.15);
---md-sys-elevation-3: 0 4px 8px 3px rgba(0,0,0,0.15), 0 1px 3px rgba(0,0,0,0.3);
-
-/* Typography */
---md-sys-typescale-display-large: 400 57px/64px 'Roboto', sans-serif;
---md-sys-typescale-headline-large: 400 32px/40px 'Roboto', sans-serif;
---md-sys-typescale-headline-medium: 400 28px/36px 'Roboto', sans-serif;
---md-sys-typescale-title-large: 400 22px/28px 'Roboto', sans-serif;
---md-sys-typescale-title-medium: 500 16px/24px 'Roboto', sans-serif;
---md-sys-typescale-body-large: 400 16px/24px 'Roboto', sans-serif;
---md-sys-typescale-body-medium: 400 14px/20px 'Roboto', sans-serif;
---md-sys-typescale-label-large: 500 14px/20px 'Roboto', sans-serif;
---md-sys-typescale-label-medium: 500 12px/16px 'Roboto', sans-serif;
-
-/* Shape */
---md-sys-shape-corner-extra-small: 4px;
---md-sys-shape-corner-small: 8px;
---md-sys-shape-corner-medium: 12px;
---md-sys-shape-corner-large: 16px;
---md-sys-shape-corner-extra-large: 28px;
-}
-
-* {
-margin: 0;
-padding: 0;
-box-sizing: border-box;
-  /* Completely hide the tap highlight */
-
-  -webkit-tap-highlight-color: transparent;
-
-}
-
-body {
-font: var(--md-sys-typescale-body-large);
-background: var(--md-sys-color-background);
-color: var(--md-sys-color-on-background);
-min-height: 100vh;
-padding: 16px;
-display: flex;
-align-items: start;
-justify-content: center;
-}
-
-.container {
-width: 100%;
-max-width: 900px;
-background: var(--md-sys-color-surface-container);
-border-radius: var(--md-sys-shape-corner-extra-large);
-box-shadow: var(--md-sys-elevation-2);
-overflow: hidden;
-}
-
-.app-bar {
-background: var(--md-sys-color-surface-container);
-padding: 16px 24px;
-border-bottom: 1px solid var(--md-sys-color-outline-variant);
-}
-
-.app-bar-title {
-font: var(--md-sys-typescale-title-large);
-color: var(--md-sys-color-on-surface);
-display: flex;
-align-items: center;
-gap: 12px;
-margin-bottom: 4px;
-}
-
-.app-bar-subtitle {
-font: var(--md-sys-typescale-body-medium);
-color: var(--md-sys-color-on-surface-variant);
-margin-left: 36px;
-}
-
-.github-link {
-display: inline-flex;
-align-items: center;
-gap: 6px;
-margin-left: 36px;
-margin-top: 8px;
-font-size: 1.2rem;
-color: var(--md-sys-color-primary);
-text-decoration: none;
-opacity: 0.8;
-transition: opacity 0.2s;
-}
-
-.github-link i {
-font-size: 1.4rem;
-/* slightly bigger icon */
-}
-
-.content {
-padding: 24px;
-}
-
-.section {
-margin-bottom: 24px;
-}
-
-.section-title {
-font: var(--md-sys-typescale-title-medium);
-color: var(--md-sys-color-on-surface);
-margin-bottom: 16px;
-}
-
-.file-input-group {
-display: grid;
-grid-template-columns: 1fr 1fr;
-gap: 16px;
-margin-bottom: 24px;
-}
-
-@media (max-width: 640px) {
-.file-input-group {
-grid-template-columns: 1fr;
-}
-}
-
-.input-wrapper {
-display: flex;
-flex-direction: column;
-gap: 8px;
-}
-
-.input-label {
-font: var(--md-sys-typescale-label-large);
-color: var(--md-sys-color-on-surface-variant);
-}
-
-.file-input {
-background: var(--md-sys-color-surface-container-highest);
-border: 1px solid var(--md-sys-color-outline);
-border-radius: var(--md-sys-shape-corner-small);
-padding: 12px;
-color: var(--md-sys-color-on-surface);
-font: var(--md-sys-typescale-body-medium);
-cursor: pointer;
-transition: all 0.2s;
-}
-
-.file-input:hover {
-background: var(--md-sys-color-surface-variant);
-border-color: var(--md-sys-color-primary);
-}
-
-.preview {
-min-height: 80px;
-display: flex;
-align-items: center;
-padding: 8px;
-background: var(--md-sys-color-surface-container-high);
-border-radius: var(--md-sys-shape-corner-small);
-}
-
-.thumb {
-max-height: 96px;
-max-width: 100%;
-object-fit: contain;
-border-radius: var(--md-sys-shape-corner-small);
-}
-
-.controls-grid {
-display: flex;
-flex-wrap: wrap;
-gap: 16px;
-align-items: center;
-padding: 16px;
-background: var(--md-sys-color-surface-container-high);
-border-radius: var(--md-sys-shape-corner-medium);
-}
-
-.control-group {
-display: flex;
-align-items: center;
-gap: 12px;
-width: 80%;
-}
-
-.control-label {
-font: var(--md-sys-typescale-label-large);
-color: var(--md-sys-color-on-surface-variant);
-white-space: nowrap;
-}
-
-select, input[type="number"] {
-background: var(--md-sys-color-surface-container-highest);
-border: 1px solid var(--md-sys-color-outline);
-border-radius: var(--md-sys-shape-corner-small);
-padding: 8px 12px;
-color: var(--md-sys-color-on-surface);
-font: var(--md-sys-typescale-body-medium);
-min-width: 120px;
-transition: all 0.2s;
-}
-
-select:hover, input[type="number"]:hover {
-border-color: var(--md-sys-color-primary);
-}
-
-select:focus, input[type="number"]:focus {
-outline: 2px solid var(--md-sys-color-primary);
-outline-offset: 2px;
-}
-
-input[type="color"] {
-width: 56px;
-height: 40px;
-border: 1px solid var(--md-sys-color-outline);
-border-radius: var(--md-sys-shape-corner-small);
-cursor: pointer;
-background: var(--md-sys-color-surface-container-highest);
-}
-
-input[type="range"] {
-width: 140px;
-height: 4px;
-border-radius: 2px;
-background: var(--md-sys-color-surface-variant);
-outline: none;
--webkit-appearance: none;
-}
-
-input[type="range"]::-webkit-slider-thumb {
--webkit-appearance: none;
-width: 20px;
-height: 20px;
-border-radius: 50%;
-background: var(--md-sys-color-primary);
-cursor: pointer;
-transition: all 0.2s;
-}
-
-input[type="range"]::-webkit-slider-thumb:hover {
-transform: scale(1.2);
-}
-
-input[type="range"]::-moz-range-thumb {
-width: 20px;
-height: 20px;
-border-radius: 50%;
-background: var(--md-sys-color-primary);
-border: none;
-cursor: pointer;
-transition: all 0.2s;
-}
-
-input[type="range"]::-moz-range-thumb:hover {
-transform: scale(1.2);
-}
-
-.quality-value {
-font: var(--md-sys-typescale-label-medium);
-color: var(--md-sys-color-on-surface-variant);
-min-width: 32px;
-}
-
-.button-row {
-display: flex;
-gap: 12px;
-flex-wrap: wrap;
-}
-
-.btn {
-display: inline-flex;
-align-items: center;
-gap: 8px;
-padding: 10px 24px;
-border: none;
-border-radius: var(--md-sys-shape-corner-large);
-font: var(--md-sys-typescale-label-large);
-cursor: pointer;
-transition: all 0.2s;
-text-decoration: none;
-box-shadow: var(--md-sys-elevation-1);
-}
-
-.btn {
-  transition: all 0.15s ease;
-  box-shadow: var(--md-sys-elevation-1);
-  transform: scale(1);
-}
-
-/*.btn:hover {
-  box-shadow: var(--md-sys-elevation-3);
-  transform: translateY(-2px) scale(1.03);
-}*/
-
- .btn:active {
-  transform: translateY(0) scale(0.9);
-  box-shadow: var(--md-sys-elevation-1);
-} 
-
-.btn-primary {
-background: var(--md-sys-color-primary);
-color: var(--md-sys-color-on-primary);
-}
-
-.btn-primary:hover {
-background: color-mix(in srgb, var(--md-sys-color-primary) 90%, white);
-}
-
-.btn-secondary {
-background: var(--md-sys-color-secondary-container);
-color: var(--md-sys-color-on-secondary-container);
-}
-
-.btn-secondary:hover {
-background: color-mix(in srgb, var(--md-sys-color-secondary-container) 90%, white);
-}
-
-.btn-tertiary {
-background: var(--md-sys-color-tertiary-container);
-color: var(--md-sys-color-on-tertiary-container);
-}
-
-.btn-tertiary:hover {
-background: color-mix(in srgb, var(--md-sys-color-tertiary-container) 90%, white);
-}
-
-.btn-error {
-background: var(--md-sys-color-error-container);
-color: var(--md-sys-color-on-error-container);
-}
-
-.btn-error:hover {
-background: color-mix(in srgb, var(--md-sys-color-error-container) 90%, white);
-}
-
-.btn:disabled {
-opacity: 0.38;
-cursor: not-allowed;
-pointer-events: none;
-}
-
-.output-section {
-background: var(--md-sys-color-surface-container-high);
-border-radius: var(--md-sys-shape-corner-medium);
-padding: 16px;
-margin-top: 24px;
-}
-
-.output-header {
-display: flex;
-justify-content: space-between;
-align-items: center;
-margin-bottom: 16px;
-}
-
-.output-title {
-font: var(--md-sys-typescale-title-medium);
-color: var(--md-sys-color-on-surface);
-}
-
-.output-info {
-font: var(--md-sys-typescale-label-medium);
-color: var(--md-sys-color-on-surface-variant);
-}
-
-.canvas-wrapper {
-display: flex;
-align-items: center;
-justify-content: center;
-min-height: 200px;
-background: var(--md-sys-color-surface-container);
-border-radius: var(--md-sys-shape-corner-small);
-padding: 16px;
-}
-
-canvas {
-max-width: 100%;
-height: auto;
-border-radius: var(--md-sys-shape-corner-small);
-}
-
-.hidden {
-display: none !important;
-}
-  .visitor-counter-row {
-  display: none;
-  align-items: center;
-  gap: 10px;
-  font: var(--md-sys-typescale-label-large);
-  color: var(--md-sys-color-primary);
-  background: var(--md-sys-color-surface-container-highest);
-  padding: 8px 18px;
-  border-radius: var(--md-sys-shape-corner-large);
-  box-shadow: var(--md-sys-elevation-1);
-  margin-top: 16px;
-  margin-bottom: 4px;
-  width: fit-content;
-}
-
-.visitor-counter-label {
-  font-weight: 500;
-  color: var(--md-sys-color-secondary);
-  letter-spacing: 0.5px;
-}
-
-.visitor-counter-value .websiteoutcounter {
-  font-weight: bold;
-  font-size: 1.25rem;
-  color: var(--md-sys-color-primary);
-  background: transparent !important;
-  border: none !important;
-  padding: 0 8px;
-}
-</style>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Multi-Image Combiner — Pro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        :root {
+            /* Material You Dark Theme Colors */
+            --md-sys-color-primary: #A8C7FA;
+            --md-sys-color-on-primary: #002E6B;
+            --md-sys-color-primary-container: #004494;
+            --md-sys-color-on-primary-container: #D6E3FF;
+            --md-sys-color-background: #1A1C1E;
+            --md-sys-color-on-background: #E2E2E5;
+            --md-sys-color-surface: #1A1C1E;
+            --md-sys-color-on-surface: #E2E2E5;
+            --md-sys-color-surface-container: #1E2022;
+            --md-sys-color-surface-container-high: #282A2C;
+            --md-sys-color-surface-container-highest: #333537;
+            --md-sys-color-outline: #8D9199;
+            --md-sys-color-outline-variant: #43474E;
+            --md-sys-color-error: #FFB4AB;
+            --md-sys-color-on-error: #690005;
+            --md-sys-shape-corner-extra-large: 28px;
+            --md-sys-shape-corner-medium: 12px;
+            --md-sys-shape-corner-small: 8px;
+            --md-sys-elevation-2: 0 1px 2px rgba(0,0,0,0.3), 0 2px 6px 2px rgba(0,0,0,0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: var(--md-sys-color-background);
+            color: var(--md-sys-color-on-background);
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: var(--md-sys-color-surface-container);
+            border-radius: var(--md-sys-shape-corner-extra-large);
+            box-shadow: var(--md-sys-elevation-2);
+            overflow: hidden;
+        }
+
+        .app-bar { padding: 24px; border-bottom: 1px solid var(--md-sys-color-outline-variant); }
+        .app-bar-title { font-size: 1.5rem; display: flex; align-items: center; gap: 12px; }
+
+        .content { padding: 24px; }
+
+        /* Multi-upload Styles */
+        .upload-section {
+            border: 2px dashed var(--md-sys-color-outline-variant);
+            border-radius: var(--md-sys-shape-corner-medium);
+            padding: 32px;
+            text-align: center;
+            margin-bottom: 24px;
+            transition: background 0.2s;
+            cursor: pointer;
+        }
+        .upload-section:hover { background: var(--md-sys-color-surface-container-highest); }
+        
+        #fileInput { display: none; }
+
+        .image-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 24px;
+            min-height: 50px;
+        }
+
+        .thumb-wrapper {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            background: var(--md-sys-color-surface-container-highest);
+            border-radius: var(--md-sys-shape-corner-small);
+            overflow: hidden;
+        }
+
+        .thumb-wrapper img { width: 100%; height: 100%; object-fit: cover; }
+
+        .remove-btn {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background: var(--md-sys-color-error);
+            color: var(--md-sys-color-on-error);
+            border: none;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            padding: 16px;
+            background: var(--md-sys-color-surface-container-high);
+            border-radius: var(--md-sys-shape-corner-medium);
+            margin-bottom: 24px;
+        }
+
+        .control-group { display: flex; flex-direction: column; gap: 8px; }
+        .control-label { font-size: 0.85rem; color: var(--md-sys-color-primary); font-weight: 500; }
+
+        select, input[type="number"] {
+            background: var(--md-sys-color-surface-container-highest);
+            border: 1px solid var(--md-sys-color-outline);
+            border-radius: var(--md-sys-shape-corner-small);
+            padding: 8px;
+            color: white;
+        }
+
+        .button-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 100px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.1s;
+        }
+        .btn:active { transform: scale(0.95); }
+        .btn-primary { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+        .btn-error { background: #601410; color: #f9dedc; }
+
+        .output-section {
+            background: var(--md-sys-color-surface-container-high);
+            padding: 16px;
+            border-radius: var(--md-sys-shape-corner-medium);
+        }
+
+        canvas { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 4px; }
+        .hidden { display: none; }
+    </style>
 </head>
 <body>
+
 <div class="container">
-<div class="app-bar">
-<h1 class="app-bar-title">
-<i class="fa-solid fa-image"></i>
-Image Combiner
-</h1>
-<div class="app-bar-subtitle">
-Preserves aspect ratio · No quality loss (unless canvas limits)
-</div>
-  <a href="https://github.com/BR1JM0H4N/image-combine.git" target="_blank" rel="noopener noreferrer" class="github-link">
-  <i class="fa-brands fa-github"></i>
-  BR1JM0H4N
-</a>
-<br>
-<div class="visitor-counter-row">
-  <span class="visitor-counter-label">You're visitor no:</span>
-  <span class="visitor-counter-value">
-    <script type="text/javascript" src="https://counter.websiteout.com/js/7/6/15/0"></script>
-  </span>
-</div>
-</div>
+    <div class="app-bar">
+        <h1 class="app-bar-title"><i class="fa-solid fa-layer-group"></i> Multi-Image Combiner</h1>
+    </div>
 
-<div class="content">
-<div class="file-input-group">
-<div class="input-wrapper">
-<label class="input-label">Image A</label>
-<input id="fileA" type="file" accept="image/*" class="file-input" />
-<div id="previewA" class="preview"></div>
-</div>
+    <div class="content">
+        <label for="fileInput" class="upload-section" id="dropZone">
+            <i class="fa-solid fa-cloud-arrow-up fa-2xl"></i>
+            <p style="margin-top: 15px;">Click or drag images here to add</p>
+            <input type="file" id="fileInput" multiple accept="image/*" />
+        </label>
 
-<div class="input-wrapper">
-<label class="input-label">Image B</label>
-<input id="fileB" type="file" accept="image/*" class="file-input" />
-<div id="previewB" class="preview"></div>
-</div>
-</div>
+        <div id="imageList" class="image-list"></div>
 
-<div class="section">
-<div class="controls-grid">
-<div class="control-group">
-<label class="control-label">Orientation</label>
-<select id="orientation">
-<option value="horizontal">Horizontal</option>
-<option value="vertical">Vertical</option>
-</select>
-</div>
+        <div class="controls-grid">
+            <div class="control-group">
+                <label class="control-label">Orientation</label>
+                <select id="orientation">
+                    <option value="horizontal">Horizontal (Side-by-side)</option>
+                    <option value="vertical">Vertical (Stacked)</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label class="control-label">Format</label>
+                <select id="format">
+                    <option value="image/jpeg">JPEG</option>
+                    <option value="image/png">PNG</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label class="control-label">Max Dimension (Pixels)</label>
+                <input id="maxDim" type="number" value="8192" />
+            </div>
+        </div>
 
-<div class="control-group" style="display:none;" >
-<label class="control-label">Background</label>
-<input id="bgColor" type="color" value="#1a1c1e" />
-</div>
+        <div class="button-row">
+            <button id="combineBtn" class="btn btn-primary">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Combine All
+            </button>
+            <button id="clearBtn" class="btn btn-error">
+                <i class="fa-solid fa-trash-can"></i> Clear All
+            </button>
+            <a id="downloadBtn" class="btn btn-primary hidden" style="background: #D2E3FF; color: #041E49;">
+                <i class="fa-solid fa-download"></i> Download Result
+            </a>
+        </div>
 
-<div class="control-group">
-<label class="control-label">Output</label>
-<select id="format">
-<option value="image/jpeg">JPEG</option>
-<option value="image/png">PNG</option>
-</select>
-</div>
-
-<div class="control-group">
-<label class="control-label">Quality</label>
-<input id="quality" type="range" min="0.1" max="1" step="0.05" value="0.92" />
-<span id="qualityVal" class="quality-value">0.92</span>
-</div>
-
-<div class="control-group">
-<label class="control-label">Max dimension</label>
-<input id="maxDim" type="number" min="256" step="1" value="8192" />
-</div>
-</div>
-</div>
-
-<div class="section">
-<div class="button-row">
-<button id="combineBtn" class="btn btn-primary">
-<i class="fa-solid fa-arrows-left-right"></i>
-Combine
-</button>
-<button id="swapBtn" class="btn btn-secondary">
-<i class="fa-solid fa-arrow-right-arrow-left"></i>
-Swap
-</button>
-<button id="clearBtn" class="btn btn-error">
-<i class="fa-solid fa-trash"></i>
-Clear
-</button>
-<a id="downloadBtn" class="btn btn-tertiary hidden" download="combined.png">
-<i class="fa-solid fa-download"></i>
-Download
-</a>
-</div>
-</div>
-
-<div class="output-section">
-<div class="output-header">
-<div class="output-title">
-Output Preview
-</div>
-<div id="outputInfo" class="output-info">
-No output yet
-</div>
-</div>
-<div class="canvas-wrapper">
-<canvas id="canvas"></canvas>
-</div>
-</div>
-</div>
+        <div class="output-section">
+            <p id="outputInfo" style="margin-bottom: 10px; font-size: 0.9rem; opacity: 0.7;">Ready to combine...</p>
+            <canvas id="canvas"></canvas>
+        </div>
+    </div>
 </div>
 
 <script>
-const fileA = document.getElementById('fileA');
-const fileB = document.getElementById('fileB');
-const previewA = document.getElementById('previewA');
-const previewB = document.getElementById('previewB');
-const orientation = document.getElementById('orientation');
-const combineBtn = document.getElementById('combineBtn');
-const swapBtn = document.getElementById('swapBtn');
-const clearBtn = document.getElementById('clearBtn');
-const canvas = document.getElementById('canvas');
-const ctx = canvas.getContext('2d');
-const bgColor = document.getElementById('bgColor');
-const format = document.getElementById('format');
-const maxDimInput = document.getElementById('maxDim');
-const downloadBtn = document.getElementById('downloadBtn');
-const outputInfo = document.getElementById('outputInfo');
-const quality = document.getElementById('quality');
-const qualityVal = document.getElementById('qualityVal');
+    let imageFiles = []; // Array to store File objects
 
-let imgA = null, imgB = null;
+    const fileInput = document.getElementById('fileInput');
+    const imageListContainer = document.getElementById('imageList');
+    const combineBtn = document.getElementById('combineBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const outputInfo = document.getElementById('outputInfo');
 
-quality.addEventListener('input', () => {
-qualityVal.textContent = parseFloat(quality.value).toFixed(2);
-});
+    // 1. Handle File Selection
+    fileInput.onchange = (e) => {
+        const files = Array.from(e.target.files);
+        files.forEach(file => {
+            imageFiles.push(file);
+        });
+        renderThumbs();
+        fileInput.value = ''; // Reset for same-file selection
+    };
 
-function showThumb(file, container) {
-container.innerHTML = '';
-if (!file) return;
-const url = URL.createObjectURL(file);
-const img = document.createElement('img');
-img.src = url;
-img.className = 'thumb';
-container.appendChild(img);
-}
+    // 2. Render Thumbnails
+    function renderThumbs() {
+        imageListContainer.innerHTML = '';
+        imageFiles.forEach((file, index) => {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'thumb-wrapper';
+            
+            const img = document.createElement('img');
+            img.src = URL.createObjectURL(file);
+            
+            const remove = document.createElement('button');
+            remove.className = 'remove-btn';
+            remove.innerHTML = '×';
+            remove.onclick = () => {
+                imageFiles.splice(index, 1);
+                renderThumbs();
+            };
 
-fileA.onchange = e => {
-const f = e.target.files[0];
-showThumb(f, previewA);
-imgA = f;
-reset();
-}
+            wrapper.appendChild(img);
+            wrapper.appendChild(remove);
+            imageListContainer.appendChild(wrapper);
+        });
+    }
 
-fileB.onchange = e => {
-const f = e.target.files[0];
-showThumb(f, previewB);
-imgB = f;
-reset();
-}
+    // 3. Clear All
+    clearBtn.onclick = () => {
+        imageFiles = [];
+        renderThumbs();
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        downloadBtn.classList.add('hidden');
+        outputInfo.textContent = 'Cleared.';
+    };
 
-swapBtn.onclick = () => {
-[imgA,
-imgB] = [imgB,
-imgA];
-showThumb(imgA, previewA);
-showThumb(imgB, previewB);
-reset();
-}
+    // 4. Helper to load image
+    function loadImage(file) {
+        return new Promise((res) => {
+            const img = new Image();
+            img.onload = () => res(img);
+            img.src = URL.createObjectURL(file);
+        });
+    }
 
-clearBtn.onclick = () => {
-fileA.value = '';
-fileB.value = '';
-previewA.innerHTML = '';
-previewB.innerHTML = '';
-imgA = imgB = null;
-ctx.clearRect(0, 0, canvas.width, canvas.height);
-canvas.width = canvas.height = 0;
-reset();
-}
+    // 5. Combination Logic
+    combineBtn.onclick = async () => {
+        if (imageFiles.length < 2) return alert('Please add at least 2 images.');
 
-function reset() {
-downloadBtn.classList.add('hidden');
-outputInfo.textContent = 'No output yet';
-}
+        combineBtn.disabled = true;
+        combineBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing...';
 
-function loadImage(file) {
-return new Promise((res, rej) => {
-if (!file) return res(null);
-const img = new Image();
-img.onload = () => res(img);
-img.onerror = rej;
-img.src = URL.createObjectURL(file);
-});
-}
+        try {
+            const loadedImages = await Promise.all(imageFiles.map(loadImage));
+            const isHorizontal = document.getElementById('orientation').value === 'horizontal';
+            const maxAllowedDim = parseInt(document.getElementById('maxDim').value) || 8192;
 
-combineBtn.onclick = async () => {
-if (!imgA || !imgB) return alert('Please select two images.');
-combineBtn.disabled = true;
-combineBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Combining...';
+            let totalWidth = 0;
+            let totalHeight = 0;
+            const drawInstructions = [];
 
-try {
-const [iA,
-iB] = await Promise.all([loadImage(imgA), loadImage(imgB)]);
-const maxDim = Math.max(256, parseInt(maxDimInput.value) || 8192);
-let w1 = iA.width,
-h1 = iA.height,
-w2 = iB.width,
-h2 = iB.height;
+            if (isHorizontal) {
+                // Match all to the tallest image's height
+                const targetHeight = Math.max(...loadedImages.map(img => img.height));
+                
+                loadedImages.forEach(img => {
+                    const scale = targetHeight / img.height;
+                    const scaledWidth = img.width * scale;
+                    
+                    drawInstructions.push({
+                        img,
+                        x: totalWidth,
+                        y: 0,
+                        w: scaledWidth,
+                        h: targetHeight
+                    });
+                    totalWidth += scaledWidth;
+                    totalHeight = targetHeight;
+                });
+            } else {
+                // Vertical: Match all to the widest image's width
+                const targetWidth = Math.max(...loadedImages.map(img => img.width));
 
-let sw1,
-sh1,
-sw2,
-sh2,
-finalW,
-finalH;
+                loadedImages.forEach(img => {
+                    const scale = targetWidth / img.width;
+                    const scaledHeight = img.height * scale;
 
-if (orientation.value === 'horizontal') {
-// Match heights - scale both images to the larger height
-const targetHeight = Math.max(h1, h2);
-const scale1 = targetHeight / h1;
-const scale2 = targetHeight / h2;
+                    drawInstructions.push({
+                        img,
+                        x: 0,
+                        y: totalHeight,
+                        w: targetWidth,
+                        h: scaledHeight
+                    });
+                    totalHeight += scaledHeight;
+                    totalWidth = targetWidth;
+                });
+            }
 
-sw1 = w1 * scale1;
-sh1 = h1 * scale1;
-sw2 = w2 * scale2;
-sh2 = h2 * scale2;
+            // Global Scaling if it exceeds Max Dimension
+            const finalScale = Math.min(1, maxAllowedDim / Math.max(totalWidth, totalHeight));
+            canvas.width = totalWidth * finalScale;
+            canvas.height = totalHeight * finalScale;
 
-finalW = sw1 + sw2;
-finalH = targetHeight;
+            // Draw to Canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawInstructions.forEach(inst => {
+                ctx.drawImage(
+                    inst.img, 
+                    inst.x * finalScale, 
+                    inst.y * finalScale, 
+                    inst.w * finalScale, 
+                    inst.h * finalScale
+                );
+            });
 
-// Apply max dimension constraint if needed
-const finalScale = Math.min(1, maxDim / Math.max(finalW, finalH));
-sw1 *= finalScale;
-sh1 *= finalScale;
-sw2 *= finalScale;
-sh2 *= finalScale;
-finalW *= finalScale;
-finalH *= finalScale;
-} else {
-// Match widths - scale both images to the larger width
-const targetWidth = Math.max(w1, w2);
-const scale1 = targetWidth / w1;
-const scale2 = targetWidth / w2;
+            // Prepare Download
+            const mime = document.getElementById('format').value;
+            const dataUrl = canvas.toDataURL(mime, 0.9);
+            downloadBtn.href = dataUrl;
+            downloadBtn.download = `combined-image.${mime === 'image/png' ? 'png' : 'jpg'}`;
+            downloadBtn.classList.remove('hidden');
+            
+            outputInfo.textContent = `Result: ${Math.round(canvas.width)} x ${Math.round(canvas.height)}px`;
 
-sw1 = w1 * scale1;
-sh1 = h1 * scale1;
-sw2 = w2 * scale2;
-sh2 = h2 * scale2;
-
-finalW = targetWidth;
-finalH = sh1 + sh2;
-
-// Apply max dimension constraint if needed
-const finalScale = Math.min(1, maxDim / Math.max(finalW, finalH));
-sw1 *= finalScale;
-sh1 *= finalScale;
-sw2 *= finalScale;
-sh2 *= finalScale;
-finalW *= finalScale;
-finalH *= finalScale;
-}
-
-canvas.width = finalW;
-canvas.height = finalH;
-ctx.fillStyle = bgColor.value;
-ctx.fillRect(0, 0, finalW, finalH);
-
-if (orientation.value === 'horizontal') {
-ctx.drawImage(iA, 0, 0, w1, h1, 0, 0, sw1, sh1);
-ctx.drawImage(iB, 0, 0, w2, h2, sw1, 0, sw2, sh2);
-} else {
-ctx.drawImage(iA, 0, 0, w1, h1, 0, 0, sw1, sh1);
-ctx.drawImage(iB, 0, 0, w2, h2, 0, sh1, sw2, sh2);
-}
-
-const mime = format.value;
-const q = parseFloat(quality.value) || 0.92;
-const dataUrl = canvas.toDataURL(mime, mime === 'image/jpeg' ? q: undefined);
-downloadBtn.href = dataUrl;
-const ext = mime === 'image/png' ? 'png': 'jpg';
-downloadBtn.download = `combined-${orientation.value}.${ext}`;
-downloadBtn.classList.remove('hidden');
-
-const base64len = (dataUrl.length - ('data:' + mime + ';base64,').length) * 0.75;
-const sizeKB = (base64len / 1024).toFixed(1);
-outputInfo.textContent = `${Math.round(finalW)}×${Math.round(finalH)} px — ${sizeKB} KB`;
-} catch (e) {
-alert(e.message);
-} finally {
-combineBtn.disabled = false;
-combineBtn.innerHTML = '<i class="fa-solid fa-arrows-left-right"></i> Combine';
-}
-}
+        } catch (err) {
+            console.error(err);
+            alert('Error processing images.');
+        } finally {
+            combineBtn.disabled = false;
+            combineBtn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Combine All';
+        }
+    };
 </script>
+
 </body>
 </html>
