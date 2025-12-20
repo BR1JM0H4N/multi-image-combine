@@ -305,76 +305,91 @@
     });
   }
 
-  combineBtn.onclick = async () => {
+combineBtn.onclick = async () => {
     if (imagesArray.length < 2) return alert('Please add at least 2 images.');
     
     combineBtn.disabled = true;
     combineBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Combining...';
 
     try {
-      const loadedImgs = await Promise.all(imagesArray.map(f => loadImage(f)));
-      const isHoriz = document.getElementById('orientation').value === 'horizontal';
-      const maxDimLimit = parseInt(document.getElementById('maxDim').value) || 8192;
+        const loadedImgs = await Promise.all(imagesArray.map(f => loadImage(f)));
+        const isHoriz = document.getElementById('orientation').value === 'horizontal';
+        const maxDimLimit = parseInt(document.getElementById('maxDim').value) || 8192;
 
-      let totalWidth = 0;
-      let totalHeight = 0;
-      const drawData = [];
+        let totalWidth = 0, totalHeight = 0;
+        const drawData = [];
 
-      if (isHoriz) {
-        // Horizontal: Scale all to match the tallest image's height
-        const targetH = Math.max(...loadedImgs.map(i => i.height));
-        loadedImgs.forEach(img => {
-          const scale = targetH / img.height;
-          const w = img.width * scale;
-          drawData.push({ img, x: totalWidth, y: 0, w: w, h: targetH });
-          totalWidth += w;
-          totalHeight = targetH;
+        // 1. Calculate Layout
+        if (isHoriz) {
+            const targetH = Math.max(...loadedImgs.map(i => i.height));
+            loadedImgs.forEach(img => {
+                const scale = targetH / img.height;
+                const w = img.width * scale;
+                drawData.push({ img, x: totalWidth, y: 0, w: w, h: targetH });
+                totalWidth += w;
+                totalHeight = targetH;
+            });
+        } else {
+            const targetW = Math.max(...loadedImgs.map(i => i.width));
+            loadedImgs.forEach(img => {
+                const scale = targetW / img.width;
+                const h = img.height * scale;
+                drawData.push({ img, x: 0, y: totalHeight, w: targetW, h: h });
+                totalHeight += h;
+                totalWidth = targetW;
+            });
+        }
+
+        // 2. Scale for Max Dimensions
+        const finalScale = Math.min(1, maxDimLimit / Math.max(totalWidth, totalHeight));
+        canvas.width = totalWidth * finalScale;
+        canvas.height = totalHeight * finalScale;
+
+        // 3. Draw
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        drawData.forEach(d => {
+            ctx.drawImage(d.img, d.x * finalScale, d.y * finalScale, d.w * finalScale, d.h * finalScale);
         });
-      } else {
-        // Vertical: Scale all to match the widest image's width
-        const targetW = Math.max(...loadedImgs.map(i => i.width));
-        loadedImgs.forEach(img => {
-          const scale = targetW / img.width;
-          const h = img.height * scale;
-          drawData.push({ img, x: 0, y: totalHeight, w: targetW, h: h });
-          totalHeight += h;
-          totalWidth = targetW;
-        });
-      }
 
-      // Final Scaling for Max Dimensions
-      const finalScale = Math.min(1, maxDimLimit / Math.max(totalWidth, totalHeight));
-      canvas.width = totalWidth * finalScale;
-      canvas.height = totalHeight * finalScale;
+        // 4. Get Exact Size using Blob
+        const mime = document.getElementById('format').value;
+        const q = parseFloat(qualityInput.value);
 
-      // Draw Background (Default transparent or dark if JPEG)
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+        canvas.toBlob((blob) => {
+            if (!blob) return;
 
-      // Draw Images
-      drawData.forEach(d => {
-        ctx.drawImage(d.img, d.x * finalScale, d.y * finalScale, d.w * finalScale, d.h * finalScale);
-      });
+            // Measure exact size
+            const sizeInBytes = blob.size;
+            const sizeKB = (sizeInBytes / 1024).toFixed(1);
+            const sizeMB = (sizeInBytes / (1024 * 1024)).toFixed(2);
+            const displaySize = sizeInBytes > 1048576 ? `${sizeMB} MB` : `${sizeKB} KB`;
 
-      // Prepare Download
-      const mime = document.getElementById('format').value;
-      const q = parseFloat(qualityInput.value);
-      const dataUrl = canvas.toDataURL(mime, mime === 'image/jpeg' ? q : undefined);
-      
-      downloadBtn.href = dataUrl;
-      downloadBtn.download = `combined-image.${mime === 'image/png' ? 'png' : 'jpg'}`;
-      downloadBtn.classList.remove('hidden');
+            // 5. Update Download Link
+            const url = URL.createObjectURL(blob);
+            downloadBtn.href = url;
+            downloadBtn.download = `combined-image.${mime === 'image/png' ? 'png' : 'jpg'}`;
+            downloadBtn.classList.remove('hidden');
 
-      document.getElementById('outputInfo').textContent = 
-        `${Math.round(canvas.width)}×${Math.round(canvas.height)} px — Processing complete`;
+            // 6. Update UI
+            document.getElementById('outputInfo').textContent = 
+                `${Math.round(canvas.width)}×${Math.round(canvas.height)} px — ${displaySize}`;
+
+            // Clean up memory when button is clicked again
+            downloadBtn.onclick = () => {
+                setTimeout(() => URL.revokeObjectURL(url), 100);
+            };
+
+        }, mime, mime === 'image/jpeg' ? q : undefined);
 
     } catch (err) {
-      console.error(err);
-      alert('Error combining images.');
+        console.error(err);
+        alert('Error combining images.');
     } finally {
-      combineBtn.disabled = false;
-      combineBtn.innerHTML = '<i class="fa-solid fa-layer-group"></i> Combine All';
+        combineBtn.disabled = false;
+        combineBtn.innerHTML = '<i class="fa-solid fa-layer-group"></i> Combine All';
     }
-  };
+};
+
 </script>
 
 </body>
