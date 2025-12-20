@@ -2,112 +2,76 @@
   <a href="https://br1jm0h4n.github.io/multi-image-combine/">
     <img src="https://img.shields.io/badge/Live%20Demo-Visit%20Now-0ea5e9?style=for-the-badge&logo=google-chrome&logoColor=white" alt="Live Demo">
   </a>
-  <a href="https://github.com/BR1JM0H4N/image-combine/stargazers">
-    <img src="https://img.shields.io/github/stars/BR1JM0H4N/image-combine?style=for-the-badge&color=yellow" alt="Stars">
+  <a href="https://github.com/BR1JM0H4N/multi-image-combine/stargazers">
+    <img src="https://img.shields.io/github/stars/BR1JM0H4N/multi-image-combine?style=for-the-badge&color=yellow" alt="Stars">
   </a>
-  <a href="https://github.com/BR1JM0H4N/image-combine/forks">
-    <img src="https://img.shields.io/github/forks/BR1JM0H4N/image-combine?style=for-the-badge&color=brightgreen" alt="Forks">
+  <a href="https://github.com/BR1JM0H4N/multi-image-combine/forks">
+    <img src="https://img.shields.io/github/forks/BR1JM0H4N/multi-image-combine?style=for-the-badge&color=brightgreen" alt="Forks">
   </a>
-  <a href="https://github.com/BR1JM0H4N/image-combine/issues">
-    <img src="https://img.shields.io/github/issues/BR1JM0H4N/image-combine?style=for-the-badge&color=orange" alt="Issues">
+  <a href="https://github.com/BR1JM0H4N/multi-image-combine/issues">
+    <img src="https://img.shields.io/github/issues/BR1JM0H4N/multi-image-combine?style=for-the-badge&color=orange" alt="Issues">
   </a>
-  <a href="https://github.com/BR1JM0H4N/image-combine/blob/main/LICENSE">
-    <img src="https://img.shields.io/github/license/BR1JM0H4N/image-combine?style=for-the-badge&color=blue" alt="License">
+  <a href="https://github.com/BR1JM0H4N/multi-image-combine/blob/main/LICENSE">
+    <img src="https://img.shields.io/github/license/BR1JM0H4N/multi-image-combine?style=for-the-badge&color=blue" alt="License">
   </a>
-  <a href="https://github.com/BR1JM0H4N/image-combine">
-    <img src="https://img.shields.io/github/repo-size/BR1JM0H4N/image-combine?style=for-the-badge&color=9f7aea" alt="Repo size">
-  </a>
-  <a href="https://github.com/BR1JM0H4N/image-combine/commits/main">
-    <img src="https://img.shields.io/github/last-commit/BR1JM0H4N/image-combine?style=for-the-badge&color=f97316" alt="Last Commit">
-  </a>
-  <a href="https://github.com/topics/html">
-    <img src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white" alt="HTML5">
-  </a>
-  <a href="https://github.com/topics/javascript">
-    <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript">
+  <a href="https://github.com/BR1JM0H4N/multi-image-combine">
+    <img src="https://img.shields.io/github/repo-size/BR1JM0H4N/multi-image-combine?style=for-the-badge&color=9f7aea" alt="Repo size">
   </a>
 </p>
 
-# 🖼️ Image Combiner (HTML + Font Awesome)
+# 🖼️ Multi-Image Combiner (Pro)
 
-A lightweight, client-side web app that lets you **combine two images** either **horizontally or vertically** without losing quality or aspect ratio.  
-This project runs entirely in the browser — no uploads, no backend required.
+A lightweight, high-performance client-side web application that allows you to merge **multiple images** into a single file. Whether you need a horizontal panoramic strip or a vertical collage, this tool handles the math, scaling, and stitching entirely within your browser.
 
----
 
-## 🚀 Features
-
-- 📸 Combine two images (horizontal or vertical layout)
-- 🧭 Maintains original aspect ratio and quality
-- 🎨 Custom background color
-- ⚙️ Adjustable output format (`PNG` or `JPEG`)
-- 🔧 Quality slider to control output size (for JPEG)
-- 📏 Shows output image dimensions and file size
-- 🔄 Swap or clear selected images easily
-- 💾 One-click download of combined image
-- 🌈 Responsive and mobile-friendly interface
 
 ---
 
-## 🧰 Tech Stack
+## 🚀 New in this Version
 
-- **HTML5 Canvas API** – for image composition
-- **Font Awesome** – for icons
-- **Vanilla JavaScript** – no dependencies
+- **Unlimited Images:** No longer restricted to just two. Add as many images as your browser's memory can handle.
+- **Smart Scaling:** Automatically normalizes image sizes. In horizontal mode, images scale to match the tallest; in vertical mode, they scale to match the widest.
+- **Image Management:** Individual "Remove" buttons for each uploaded thumbnail to curate your list before merging.
+- **Dynamic Reordering:** One-click "Reverse Order" button to flip the sequence of your images.
+- **Canvas Protection:** Includes a "Max Dimension" setting to ensure output images stay within browser/hardware limits (default 8192px).
 
 ---
 
-## 📦 Installation
+## 🛠️ Tech Stack
 
-You can use this app locally or host it anywhere (GitHub Pages, Netlify, Vercel, etc).
+- **HTML5 Canvas API:** The core engine used for drawing and stitching image data.
+- **Vanilla JavaScript (ES6+):** Uses Promises and Async/Await for smooth image loading.
+- **Material You (CSS):** A modern, dark-themed UI inspired by Google's design language.
+- **Font Awesome:** For intuitive iconography.
+
+---
+
+## 📦 Local Setup
 
 ### 1️⃣ Clone the repository
 ```bash
-git clone https://github.com/BR1JM0H4N/image-combine.git
-cd image-combiner
-````
-
-### 2️⃣ Open the app
-
-Simply open `index.html` in your browser.
-
----
-
-## 💡 Usage
-
-1. Select **Image A** and **Image B**.
-2. Choose **orientation** (horizontal or vertical).
-3. Pick output **format** and **background color**.
-4. Adjust **quality** (if JPEG) to reduce size.
-5. Click **Combine** → Preview shows output size & dimensions.
-6. Hit **Download** to save your merged image.
-
----
-<p align="center">
-  <a href="https://br1jm0h4n.github.io/image-combine/">
-    <img src="https://img.shields.io/badge/Live%20Demo-Visit%20Now-0ea5e9?style=for-the-badge&logo=google-chrome&logoColor=white" alt="Live Demo">
-  </a>
-</p>
-
-## demonstration 
-
-https://github.com/user-attachments/assets/a7012b26-c850-498f-8d71-d8323cf52591
-
----
-
-## 📜 License
-
-This project is released under the **MIT License** — free to use, modify, and distribute.
-
----
-
-## 🧑‍💻 Author
-
-**[@BR1JM0H4N](https://github.com/BR1JM0H4N)**
-Made with ❤️ using HTML and JavaScript.
-
----
-
-> 💬 *“A simple yet powerful browser tool for merging images without compression or data loss.”*
-
+git clone [https://github.com/BR1JM0H4N/multi-image-combine.git](https://github.com/BR1JM0H4N/multi-image-combine.git)
+cd multi-image-combine
 ```
+
+2️⃣ Run
+Open index.html in any modern web browser. No local server or npm install required!
+💡 How to Use
+ * Add Images: Use the file picker to select multiple images at once or add them one by one.
+ * Review: Remove any unwanted images using the X on the thumbnails.
+ * Configure: - Choose Horizontal (side-by-side) or Vertical (stacked).
+   * Adjust Quality (0.1 to 1.0) and choose between PNG or JPEG.
+   * Set a Max Dimension if you are working with extremely high-resolution photos.
+ * Combine & Download: Click Combine All to generate the preview. If it looks good, hit Download.
+📜 License
+Distributed under the MIT License. See LICENSE for more information.
+🧑‍💻 Author
+@BR1JM0H4N Crafting simple tools for complex tasks.
+
+---
+
+### Why these changes?
+* **Repo URLs:** Updated to `multi-image-combine.git` and the corresponding GitHub Pages link.
+* **Features:** Highlighted "Smart Scaling" and "Unlimited Images," which are the key selling points of your new version.
+* **Usage:** Updated the steps to explain the "Add Images" and "Thumbnail Removal" workflow.
+
