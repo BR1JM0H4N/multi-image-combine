@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Pro Image Combiner — Multi-Image Support</title>
+  <title>Pro Image Studio — Combine & Compress</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
   <style>
     :root {
@@ -48,6 +48,7 @@
       padding: 16px;
       display: flex;
       justify-content: center;
+      min-height: 100vh;
     }
 
     .container {
@@ -57,15 +58,41 @@
       border-radius: var(--md-sys-shape-corner-extra-large);
       box-shadow: var(--md-sys-elevation-2);
       overflow: hidden;
+      display: flex;
+      flex-direction: column;
     }
 
     .app-bar { padding: 24px; border-bottom: 1px solid var(--md-sys-outline-variant); }
     .app-bar-title { font-size: 22px; display: flex; align-items: center; gap: 12px; }
     .app-bar-subtitle { font-size: 14px; color: var(--md-sys-color-on-surface-variant); margin-top: 4px; }
 
+    /* Mode Switcher */
+    .mode-switcher {
+      display: flex;
+      background: var(--md-sys-color-surface-variant);
+      padding: 4px;
+      border-radius: 20px;
+      margin-top: 16px;
+      width: fit-content;
+    }
+    .mode-btn {
+      padding: 8px 20px;
+      border-radius: 16px;
+      border: none;
+      background: transparent;
+      color: var(--md-sys-color-on-surface-variant);
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+    .mode-btn.active {
+      background: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
     .content { padding: 24px; }
 
-    /* New Multi-Image List Styles */
     .image-management {
       margin-bottom: 24px;
       background: #282A2C;
@@ -111,10 +138,9 @@
       justify-content: center;
     }
 
-    /* Controls Styling */
     .controls-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 16px;
       padding: 16px;
       background: #282A2C;
@@ -132,6 +158,7 @@
       padding: 10px;
       color: white;
       font-size: 14px;
+      width: 100%;
     }
 
     .btn {
@@ -144,12 +171,14 @@
       align-items: center;
       gap: 8px;
       transition: transform 0.1s;
+      text-decoration: none;
     }
 
     .btn:active { transform: scale(0.95); }
     .btn-primary { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
     .btn-secondary { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
     .btn-error { background: var(--md-sys-color-error-container); color: var(--md-sys-color-on-error-container); }
+    .btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 12px; }
 
     .output-section { background: #282A2C; padding: 20px; border-radius: 12px; }
     .canvas-wrapper { 
@@ -162,6 +191,23 @@
         padding: 10px;
     }
     canvas { max-width: 100%; height: auto; }
+    
+    /* Compression Results List */
+    .compression-list { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+    .comp-item {
+      display: flex;
+      align-items: center;
+      background: #333537;
+      padding: 10px;
+      border-radius: 8px;
+      gap: 12px;
+    }
+    .comp-thumb { width: 50px; height: 50px; border-radius: 6px; object-fit: cover; background: #000; }
+    .comp-info { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+    .comp-name { font-size: 14px; font-weight: 500; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px; }
+    .comp-stats { font-size: 12px; color: var(--md-sys-color-primary); }
+    .comp-stats span { color: var(--md-sys-color-on-surface-variant); text-decoration: line-through; margin-right: 6px; }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -169,8 +215,13 @@
 
 <div class="container">
   <div class="app-bar">
-    <h1 class="app-bar-title"><i class="fa-solid fa-images"></i> Multi-Image Combiner</h1>
-    <div class="app-bar-subtitle">Combine multiple images · Auto-scaling · High Quality</div>
+    <h1 class="app-bar-title"><i class="fa-solid fa-photo-film"></i> Pro Image Studio</h1>
+    <div class="app-bar-subtitle">Advanced Image Processing</div>
+    
+    <div class="mode-switcher">
+      <button class="mode-btn active" onclick="switchMode('combine')" id="btnCombineMode">Combiner</button>
+      <button class="mode-btn" onclick="switchMode('compress')" id="btnCompressMode">Compressor</button>
+    </div>
   </div>
 
   <div class="content">
@@ -179,12 +230,11 @@
         <label class="control-label">Add Images</label>
         <input type="file" id="fileInput" multiple accept="image/*" class="file-input-custom">
       </div>
-      <div id="imageList" class="image-list">
-        </div>
+      <div id="imageList" class="image-list"></div>
     </div>
 
     <div class="controls-grid">
-      <div class="control-group">
+      <div class="control-group" id="orientationGroup">
         <label class="control-label">Orientation</label>
         <select id="orientation">
           <option value="horizontal">Horizontal (Side by Side)</option>
@@ -196,60 +246,102 @@
         <select id="format">
           <option value="image/jpeg">JPEG</option>
           <option value="image/png">PNG</option>
+          <option value="image/webp">WebP</option>
         </select>
       </div>
       <div class="control-group">
-        <label class="control-label">Quality (<span id="qVal">0.92</span>)</label>
-        <input type="range" id="quality" min="0.1" max="1" step="0.05" value="0.92">
+        <label class="control-label">Quality (<span id="qVal">0.90</span>)</label>
+        <input type="range" id="quality" min="0.1" max="1" step="0.05" value="0.90">
       </div>
       <div class="control-group">
         <label class="control-label">Max Dimension (px)</label>
-        <input type="number" id="maxDim" value="8192">
+        <input type="number" id="maxDim" value="4096">
       </div>
     </div>
 
     <div class="button-row" style="display:flex; gap:12px; margin-bottom:24px; flex-wrap:wrap;">
-      <button id="combineBtn" class="btn btn-primary"><i class="fa-solid fa-layer-group"></i> Combine All</button>
+      <button id="processBtn" class="btn btn-primary"><i class="fa-solid fa-layer-group"></i> Combine All</button>
       <button id="reverseBtn" class="btn btn-secondary"><i class="fa-solid fa-retweet"></i> Reverse Order</button>
       <button id="clearBtn" class="btn btn-error"><i class="fa-solid fa-trash"></i> Clear All</button>
+      
       <a id="downloadBtn" class="btn btn-primary hidden" style="background: var(--md-sys-color-tertiary); color: var(--md-sys-color-on-tertiary);">
-        <i class="fa-solid fa-download"></i> Download
+        <i class="fa-solid fa-download"></i> Download Result
       </a>
     </div>
 
     <div class="output-section">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-weight:500;">Output Preview</span>
+        <span style="font-weight:500;" id="outputTitle">Output Preview</span>
         <span id="outputInfo" style="font-size:12px; opacity:0.7;">No output yet</span>
       </div>
-      <div class="canvas-wrapper">
+      
+      <div id="combinerOutput" class="canvas-wrapper">
         <canvas id="canvas"></canvas>
       </div>
+
+      <div id="compressorOutput" class="compression-list hidden">
+        </div>
     </div>
   </div>
 </div>
 
 <script>
-  let imagesArray = []; // Stores the file objects
+  // State
+  let imagesArray = [];
+  let currentMode = 'combine'; // 'combine' or 'compress'
 
+  // DOM Elements
   const fileInput = document.getElementById('fileInput');
   const imageList = document.getElementById('imageList');
   const canvas = document.getElementById('canvas');
   const ctx = canvas.getContext('2d');
-  const combineBtn = document.getElementById('combineBtn');
+  
+  const processBtn = document.getElementById('processBtn');
   const reverseBtn = document.getElementById('reverseBtn');
   const clearBtn = document.getElementById('clearBtn');
   const downloadBtn = document.getElementById('downloadBtn');
+  
   const qualityInput = document.getElementById('quality');
   const qValDisplay = document.getElementById('qVal');
+  const orientationGroup = document.getElementById('orientationGroup');
+  const combinerOutput = document.getElementById('combinerOutput');
+  const compressorOutput = document.getElementById('compressorOutput');
+  const outputInfo = document.getElementById('outputInfo');
 
-  // Handle file selection
+  // --- Mode Switching ---
+  window.switchMode = function(mode) {
+    currentMode = mode;
+    
+    // UI Toggles
+    document.getElementById('btnCombineMode').className = `mode-btn ${mode === 'combine' ? 'active' : ''}`;
+    document.getElementById('btnCompressMode').className = `mode-btn ${mode === 'compress' ? 'active' : ''}`;
+
+    if (mode === 'combine') {
+      orientationGroup.classList.remove('hidden');
+      processBtn.innerHTML = '<i class="fa-solid fa-layer-group"></i> Combine All';
+      combinerOutput.classList.remove('hidden');
+      compressorOutput.classList.add('hidden');
+      if (!downloadBtn.dataset.tempHidden) downloadBtn.classList.remove('hidden'); // Restore DL button if valid
+    } else {
+      orientationGroup.classList.add('hidden');
+      processBtn.innerHTML = '<i class="fa-solid fa-compress"></i> Compress All';
+      combinerOutput.classList.add('hidden');
+      compressorOutput.classList.remove('hidden');
+      downloadBtn.dataset.tempHidden = true; // Mark to restore later
+      downloadBtn.classList.add('hidden'); // Hide main download button in compress mode
+    }
+    
+    // Reset output text
+    outputInfo.textContent = 'Ready to process';
+  };
+
+  // --- File Management ---
   fileInput.addEventListener('change', (e) => {
     const files = Array.from(e.target.files);
     imagesArray = [...imagesArray, ...files];
     renderThumbnails();
-    fileInput.value = ''; // Reset input
-    resetPreview();
+    fileInput.value = '';
+    resetOutputs();
   });
 
   function renderThumbnails() {
@@ -267,7 +359,7 @@
       rmv.onclick = () => {
         imagesArray.splice(index, 1);
         renderThumbnails();
-        resetPreview();
+        resetOutputs();
       };
 
       wrapper.appendChild(img);
@@ -276,25 +368,27 @@
     });
   }
 
+  // --- Controls ---
   qualityInput.oninput = () => qValDisplay.textContent = qualityInput.value;
 
   reverseBtn.onclick = () => {
     imagesArray.reverse();
     renderThumbnails();
-    resetPreview();
+    resetOutputs();
   };
 
   clearBtn.onclick = () => {
     imagesArray = [];
     renderThumbnails();
-    resetPreview();
+    resetOutputs();
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     canvas.width = canvas.height = 0;
   };
 
-  function resetPreview() {
+  function resetOutputs() {
     downloadBtn.classList.add('hidden');
-    document.getElementById('outputInfo').textContent = 'No output yet';
+    compressorOutput.innerHTML = '';
+    outputInfo.textContent = 'No output yet';
   }
 
   function loadImage(file) {
@@ -305,91 +399,147 @@
     });
   }
 
-combineBtn.onclick = async () => {
-    if (imagesArray.length < 2) return alert('Please add at least 2 images.');
+  function formatBytes(bytes) {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  }
+
+  // --- Main Logic ---
+  processBtn.onclick = async () => {
+    if (imagesArray.length === 0) return alert('Please add images first.');
     
-    combineBtn.disabled = true;
-    combineBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Combining...';
+    processBtn.disabled = true;
+    const originalText = processBtn.innerHTML;
+    processBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing...';
 
     try {
-        const loadedImgs = await Promise.all(imagesArray.map(f => loadImage(f)));
-        const isHoriz = document.getElementById('orientation').value === 'horizontal';
-        const maxDimLimit = parseInt(document.getElementById('maxDim').value) || 8192;
+      const loadedImgs = await Promise.all(imagesArray.map(f => loadImage(f)));
+      const maxDimLimit = parseInt(document.getElementById('maxDim').value) || 4096;
+      const mime = document.getElementById('format').value;
+      const q = parseFloat(qualityInput.value);
 
+      if (currentMode === 'combine') {
+        // --- COMBINER MODE ---
+        if (imagesArray.length < 2) {
+          alert('Combiner requires at least 2 images.');
+          throw new Error('Not enough images');
+        }
+
+        const isHoriz = document.getElementById('orientation').value === 'horizontal';
         let totalWidth = 0, totalHeight = 0;
         const drawData = [];
 
-        // 1. Calculate Layout
+        // Layout calc
         if (isHoriz) {
-            const targetH = Math.max(...loadedImgs.map(i => i.height));
-            loadedImgs.forEach(img => {
-                const scale = targetH / img.height;
-                const w = img.width * scale;
-                drawData.push({ img, x: totalWidth, y: 0, w: w, h: targetH });
-                totalWidth += w;
-                totalHeight = targetH;
-            });
+          const targetH = Math.max(...loadedImgs.map(i => i.height));
+          loadedImgs.forEach(img => {
+            const scale = targetH / img.height;
+            const w = img.width * scale;
+            drawData.push({ img, x: totalWidth, y: 0, w: w, h: targetH });
+            totalWidth += w;
+            totalHeight = targetH;
+          });
         } else {
-            const targetW = Math.max(...loadedImgs.map(i => i.width));
-            loadedImgs.forEach(img => {
-                const scale = targetW / img.width;
-                const h = img.height * scale;
-                drawData.push({ img, x: 0, y: totalHeight, w: targetW, h: h });
-                totalHeight += h;
-                totalWidth = targetW;
-            });
+          const targetW = Math.max(...loadedImgs.map(i => i.width));
+          loadedImgs.forEach(img => {
+            const scale = targetW / img.width;
+            const h = img.height * scale;
+            drawData.push({ img, x: 0, y: totalHeight, w: targetW, h: h });
+            totalHeight += h;
+            totalWidth = targetW;
+          });
         }
 
-        // 2. Scale for Max Dimensions
+        // Scaling
         const finalScale = Math.min(1, maxDimLimit / Math.max(totalWidth, totalHeight));
         canvas.width = totalWidth * finalScale;
         canvas.height = totalHeight * finalScale;
 
-        // 3. Draw
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         drawData.forEach(d => {
-            ctx.drawImage(d.img, d.x * finalScale, d.y * finalScale, d.w * finalScale, d.h * finalScale);
+          ctx.drawImage(d.img, d.x * finalScale, d.y * finalScale, d.w * finalScale, d.h * finalScale);
         });
 
-        // 4. Get Exact Size using Blob
-        const mime = document.getElementById('format').value;
-        const q = parseFloat(qualityInput.value);
-
         canvas.toBlob((blob) => {
-            if (!blob) return;
+          if (!blob) return;
+          const url = URL.createObjectURL(blob);
+          downloadBtn.href = url;
+          downloadBtn.download = `combined.${mime.split('/')[1]}`;
+          downloadBtn.classList.remove('hidden');
+          downloadBtn.dataset.tempHidden = ""; // Clear temp flag
+          outputInfo.textContent = `${Math.round(canvas.width)}×${Math.round(canvas.height)} px — ${formatBytes(blob.size)}`;
+        }, mime, q);
 
-            // Measure exact size
-            const sizeInBytes = blob.size;
-            const sizeKB = (sizeInBytes / 1024).toFixed(1);
-            const sizeMB = (sizeInBytes / (1024 * 1024)).toFixed(2);
-            const displaySize = sizeInBytes > 1048576 ? `${sizeMB} MB` : `${sizeKB} KB`;
+      } else {
+        // --- COMPRESSOR MODE ---
+        compressorOutput.innerHTML = '';
+        let processedCount = 0;
 
-            // 5. Update Download Link
-            const url = URL.createObjectURL(blob);
-            downloadBtn.href = url;
-            downloadBtn.download = `combined-image.${mime === 'image/png' ? 'png' : 'jpg'}`;
-            downloadBtn.classList.remove('hidden');
+        for (let i = 0; i < loadedImgs.length; i++) {
+          const img = loadedImgs[i];
+          const originalFile = imagesArray[i];
+          
+          // Canvas for single image
+          const tempCanvas = document.createElement('canvas');
+          let w = img.width;
+          let h = img.height;
 
-            // 6. Update UI
-            document.getElementById('outputInfo').textContent = 
-                `${Math.round(canvas.width)}×${Math.round(canvas.height)} px — ${displaySize}`;
+          // Resize logic
+          if (w > maxDimLimit || h > maxDimLimit) {
+            const ratio = w / h;
+            if (w > h) { w = maxDimLimit; h = maxDimLimit / ratio; }
+            else { h = maxDimLimit; w = maxDimLimit * ratio; }
+          }
 
-            // Clean up memory when button is clicked again
-            downloadBtn.onclick = () => {
-                setTimeout(() => URL.revokeObjectURL(url), 100);
-            };
+          tempCanvas.width = w;
+          tempCanvas.height = h;
+          const tCtx = tempCanvas.getContext('2d');
+          tCtx.drawImage(img, 0, 0, w, h);
 
-        }, mime, mime === 'image/jpeg' ? q : undefined);
+          // Compress and Render Item
+          await new Promise(resolve => {
+            tempCanvas.toBlob(blob => {
+              const url = URL.createObjectURL(blob);
+              const ext = mime.split('/')[1];
+              
+              const item = document.createElement('div');
+              item.className = 'comp-item';
+              item.innerHTML = `
+                <img src="${url}" class="comp-thumb">
+                <div class="comp-info">
+                  <div class="comp-name">${originalFile.name}</div>
+                  <div class="comp-stats">
+                    <span>${formatBytes(originalFile.size)}</span> 
+                    <b>${formatBytes(blob.size)}</b>
+                  </div>
+                </div>
+                <a href="${url}" download="compressed-${i+1}.${ext}" class="btn btn-sm btn-primary">
+                  <i class="fa-solid fa-download"></i> Save
+                </a>
+              `;
+              compressorOutput.appendChild(item);
+              resolve();
+            }, mime, q);
+          });
+          processedCount++;
+        }
+        outputInfo.textContent = `Processed ${processedCount} images successfully`;
+      }
 
     } catch (err) {
-        console.error(err);
-        alert('Error combining images.');
+      console.error(err);
+      alert('Error processing images.');
     } finally {
-        combineBtn.disabled = false;
-        combineBtn.innerHTML = '<i class="fa-solid fa-layer-group"></i> Combine All';
+      processBtn.disabled = false;
+      processBtn.innerHTML = originalText;
     }
-};
+  };
 
+  // Init default text
+  switchMode('combine');
 </script>
 
 </body>
