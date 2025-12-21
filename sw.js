@@ -1,4 +1,4 @@
-const CACHE_NAME = 'image-studio-v4.2'; // Change this version (v2, v3...) to force an update
+const CACHE_NAME = 'image-studio-v4.5'; // Change this version (v2, v3...) to force an update
 const ASSETS = [
   './',
   './index.html',
