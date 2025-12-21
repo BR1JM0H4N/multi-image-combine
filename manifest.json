@@ -6,6 +6,7 @@
   "display": "standalone",
   "background_color": "#1A1C1E",
   "theme_color": "#A8C7FA",
+  "id": "/multi-image-combine/index.html",
   "icons": [
     {
       "src": "icon-192.png",
@@ -18,4 +19,27 @@
       "type": "image/png"
     }
   ]
+"screenshots": [
+  {
+    "src": "scrn-1.jpg",
+    "sizes": "1574x757",
+    "type": "image/jpg",
+    "form_factor": "wide"
+  },
+  {
+    "src": "scrn-2.jpg",
+    "sizes": "720x1600",
+    "type": "image/jpg"
+  },
+  {
+    "src": "scrn-3.jpg",
+    "sizes": "720x1600",
+    "type": "image/jpg"
+  },
+  {
+    "src": "scrn-4.jpg",
+    "sizes": "720x1600",
+    "type": "image/jpg"
+  }
+]
 }
