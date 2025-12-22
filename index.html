@@ -530,7 +530,7 @@ if ("serviceWorker" in navigator) {
                     <b>${formatBytes(blob.size)}</b>
                   </div>
                 </div>
-                <a href="${url}" download="compressed-${i+1}.${ext}" class="btn btn-sm btn-primary">
+                <a href="${url}" download="compressed-${originalFile.name}.${ext}" class="btn btn-sm btn-primary">
                   <i class="fa-solid fa-download"></i> Save
                 </a>
               `;
