@@ -454,6 +454,7 @@ document.getElementById('btnCompressMode').className = `mode-btn ${mode === 'com
 
 if (mode === 'combine') {
 orientationGroup.classList.remove('hidden');
+reverseBtn.classList.remove('hidden');
 processBtn.innerHTML = '<i class="fa-solid fa-layer-group"></i> Combine All';
 combinerOutput.classList.remove('hidden');
 compressorOutput.classList.add('hidden');
@@ -463,6 +464,7 @@ downloadBtnText.textContent = "Download Result";
 downloadBtn.classList.add('hidden');
 } else {
 orientationGroup.classList.add('hidden');
+reverseBtn.classList.add('hidden');
 processBtn.innerHTML = '<i class="fa-solid fa-compress"></i> Compress All';
 combinerOutput.classList.add('hidden');
 compressorOutput.classList.remove('hidden');
