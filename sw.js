@@ -1,8 +1,9 @@
-const CACHE_NAME = 'image-studio-v4.7'; // Change this version (v2, v3...) to force an update
+const CACHE_NAME = 'image-studio-v5'; // Change this version (v2, v3...) to force an update
 const ASSETS = [
   './',
   './index.html',
-  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css'
+  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
+  'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'
 ];
 
 // Install: Cache all assets
