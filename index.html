@@ -2,563 +2,632 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#1A1C1E">
-  <title>Pro Image Studio — Combine & Compress</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
-  <style>
-    :root {
-      /* Material You Dark Theme Colors */
-      --md-sys-color-primary: #A8C7FA;
-      --md-sys-color-on-primary: #002E6B;
-      --md-sys-color-primary-container: #004494;
-      --md-sys-color-on-primary-container: #D6E3FF;
-      --md-sys-color-secondary: #BCC7DC;
-      --md-sys-color-on-secondary: #273141;
-      --md-sys-color-secondary-container: #3D4758;
-      --md-sys-color-on-secondary-container: #D8E3F8;
-      --md-sys-color-tertiary: #D9BCDF;
-      --md-sys-color-on-tertiary: #3E2845;
-      --md-sys-color-tertiary-container: #553E5D;
-      --md-sys-color-on-tertiary-container: #F5DBFB;
-      --md-sys-color-error: #FFB4AB;
-      --md-sys-color-on-error: #690005;
-      --md-sys-color-error-container: #93000A;
-      --md-sys-color-on-error-container: #FFDAD6;
-      --md-sys-color-background: #1A1C1E;
-      --md-sys-color-on-background: #E2E2E5;
-      --md-sys-color-surface: #1A1C1E;
-      --md-sys-color-on-surface: #E2E2E5;
-      --md-sys-color-surface-variant: #43474E;
-      --md-sys-color-on-surface-variant: #C3C6CF;
-      --md-sys-outline: #8D9199;
-      --md-sys-outline-variant: #43474E;
-      --md-sys-elevation-1: 0 1px 2px rgba(0,0,0,0.3), 0 1px 3px 1px rgba(0,0,0,0.15);
-      --md-sys-elevation-2: 0 1px 2px rgba(0,0,0,0.3), 0 2px 6px 2px rgba(0,0,0,0.15);
-      --md-sys-shape-corner-extra-large: 28px;
-      --md-sys-shape-corner-medium: 12px;
-      --md-sys-shape-corner-small: 8px;
-    }
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1A1C1E">
+<title>Pro Image Studio — Combine & Compress</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<style>
+:root {
+/* Material You Dark Theme Colors */
+--md-sys-color-primary: #A8C7FA;
+--md-sys-color-on-primary: #002E6B;
+--md-sys-color-primary-container: #004494;
+--md-sys-color-on-primary-container: #D6E3FF;
+--md-sys-color-secondary: #BCC7DC;
+--md-sys-color-on-secondary: #273141;
+--md-sys-color-secondary-container: #3D4758;
+--md-sys-color-on-secondary-container: #D8E3F8;
+--md-sys-color-tertiary: #D9BCDF;
+--md-sys-color-on-tertiary: #3E2845;
+--md-sys-color-tertiary-container: #553E5D;
+--md-sys-color-on-tertiary-container: #F5DBFB;
+--md-sys-color-error: #FFB4AB;
+--md-sys-color-on-error: #690005;
+--md-sys-color-error-container: #93000A;
+--md-sys-color-on-error-container: #FFDAD6;
+--md-sys-color-background: #1A1C1E;
+--md-sys-color-on-background: #E2E2E5;
+--md-sys-color-surface: #1A1C1E;
+--md-sys-color-on-surface: #E2E2E5;
+--md-sys-color-surface-variant: #43474E;
+--md-sys-color-on-surface-variant: #C3C6CF;
+--md-sys-outline: #8D9199;
+--md-sys-outline-variant: #43474E;
+--md-sys-elevation-1: 0 1px 2px rgba(0,0,0,0.3), 0 1px 3px 1px rgba(0,0,0,0.15);
+--md-sys-elevation-2: 0 1px 2px rgba(0,0,0,0.3), 0 2px 6px 2px rgba(0,0,0,0.15);
+--md-sys-shape-corner-extra-large: 28px;
+--md-sys-shape-corner-medium: 12px;
+--md-sys-shape-corner-small: 8px;
+}
 
-    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+* { margin: 0;
+padding: 0;
+box-sizing: border-box;
+-webkit-tap-highlight-color: transparent;
+}
 
-    body {
-      font-family: 'Roboto', sans-serif;
-      background: var(--md-sys-color-background);
-      color: var(--md-sys-color-on-background);
-      padding: 16px;
-      display: flex;
-      justify-content: center;
-      min-height: 100vh;
-    }
+body {
+font-family: 'Roboto', sans-serif;
+background: var(--md-sys-color-background);
+color: var(--md-sys-color-on-background);
+padding: 16px;
+display: flex;
+justify-content: center;
+min-height: 100vh;
+}
 
-    .container {
-      width: 100%;
-      max-width: 900px;
-      background: #1E2022;
-      border-radius: var(--md-sys-shape-corner-extra-large);
-      box-shadow: var(--md-sys-elevation-2);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
+.container {
+width: 100%;
+max-width: 900px;
+background: #1E2022;
+border-radius: var(--md-sys-shape-corner-extra-large);
+box-shadow: var(--md-sys-elevation-2);
+overflow: hidden;
+display: flex;
+flex-direction: column;
+}
 
-    .app-bar { padding: 24px; border-bottom: 1px solid var(--md-sys-outline-variant); }
-    .app-bar-title { font-size: 22px; display: flex; align-items: center; gap: 12px; }
-    .app-bar-subtitle { font-size: 14px; color: var(--md-sys-color-on-surface-variant); margin-top: 4px; }
+.app-bar { padding: 24px;
+border-bottom: 1px solid var(--md-sys-outline-variant);
+}
+.app-bar-title { font-size: 22px;
+display: flex;
+align-items: center;
+gap: 12px;
+}
+.app-bar-subtitle { font-size: 14px;
+color: var(--md-sys-color-on-surface-variant);
+margin-top: 4px;
+}
 
-    /* Mode Switcher */
-    .mode-switcher {
-      display: flex;
-      background: var(--md-sys-color-surface-variant);
-      padding: 4px;
-      border-radius: 20px;
-      margin-top: 16px;
-      width: fit-content;
-    }
-    .mode-btn {
-      padding: 8px 20px;
-      border-radius: 16px;
-      border: none;
-      background: transparent;
-      color: var(--md-sys-color-on-surface-variant);
-      cursor: pointer;
-      font-weight: 500;
-      transition: all 0.2s ease;
-    }
-    .mode-btn.active {
-      background: var(--md-sys-color-primary);
-      color: var(--md-sys-color-on-primary);
-      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-    }
+/* Mode Switcher */
+.mode-switcher {
+display: flex;
+background: var(--md-sys-color-surface-variant);
+padding: 4px;
+border-radius: 20px;
+margin-top: 16px;
+width: fit-content;
+}
+.mode-btn {
+padding: 8px 20px;
+border-radius: 16px;
+border: none;
+background: transparent;
+color: var(--md-sys-color-on-surface-variant);
+cursor: pointer;
+font-weight: 500;
+transition: all 0.2s ease;
+}
+.mode-btn.active {
+background: var(--md-sys-color-primary);
+color: var(--md-sys-color-on-primary);
+box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
 
-    .content { padding: 24px; }
+.content { padding: 24px;
+}
 
-    .image-management {
-      margin-bottom: 24px;
-      background: #282A2C;
-      padding: 16px;
-      border-radius: var(--md-sys-shape-corner-medium);
-    }
+.image-management {
+margin-bottom: 24px;
+background: #282A2C;
+padding: 16px;
+border-radius: var(--md-sys-shape-corner-medium);
+}
 
-    .image-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 16px;
-      min-height: 100px;
-      align-items: center;
-    }
+.image-list {
+display: flex;
+flex-wrap: wrap;
+gap: 12px;
+margin-top: 16px;
+min-height: 100px;
+align-items: center;
+}
 
-    .image-item {
-      position: relative;
-      width: 100px;
-      height: 100px;
-      background: var(--md-sys-color-surface-variant);
-      border-radius: var(--md-sys-shape-corner-small);
-      overflow: hidden;
-      border: 2px solid transparent;
-    }
+.image-item {
+position: relative;
+width: 100px;
+height: 100px;
+background: var(--md-sys-color-surface-variant);
+border-radius: var(--md-sys-shape-corner-small);
+overflow: hidden;
+border: 2px solid transparent;
+}
 
-    .image-item img { width: 100%; height: 100%; object-fit: cover; }
+.image-item img { width: 100%;
+height: 100%;
+object-fit: cover;
+}
 
-    .remove-btn {
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      background: var(--md-sys-color-error);
-      color: var(--md-sys-color-on-error);
-      border: none;
-      border-radius: 50%;
-      width: 24px;
-      height: 24px;
-      cursor: pointer;
-      font-size: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
+.remove-btn {
+position: absolute;
+top: 4px;
+right: 4px;
+background: var(--md-sys-color-error);
+color: var(--md-sys-color-on-error);
+border: none;
+border-radius: 50%;
+width: 24px;
+height: 24px;
+cursor: pointer;
+font-size: 12px;
+display: flex;
+align-items: center;
+justify-content: center;
+}
 
-    .controls-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 16px;
-      padding: 16px;
-      background: #282A2C;
-      border-radius: var(--md-sys-shape-corner-medium);
-      margin-bottom: 24px;
-    }
+.controls-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+gap: 16px;
+padding: 16px;
+background: #282A2C;
+border-radius: var(--md-sys-shape-corner-medium);
+margin-bottom: 24px;
+}
 
-    .control-group { display: flex; flex-direction: column; gap: 8px; }
-    .control-label { font-size: 12px; color: var(--md-sys-color-on-surface-variant); font-weight: 500; }
+.control-group { display: flex;
+flex-direction: column;
+gap: 8px;
+}
+.control-label { font-size: 12px;
+color: var(--md-sys-color-on-surface-variant);
+font-weight: 500;
+}
 
-    select, input[type="number"], .file-input-custom {
-      background: #333537;
-      border: 1px solid var(--md-sys-outline);
-      border-radius: 8px;
-      padding: 10px;
-      color: white;
-      font-size: 14px;
-      width: 100%;
-    }
+select, input[type="number"], .file-input-custom {
+background: #333537;
+border: 1px solid var(--md-sys-outline);
+border-radius: 8px;
+padding: 10px;
+color: white;
+font-size: 14px;
+width: 100%;
+}
 
-    .btn {
-      padding: 12px 24px;
-      border-radius: 20px;
-      border: none;
-      cursor: pointer;
-      font-weight: 500;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      transition: transform 0.1s;
-      text-decoration: none;
-    }
+.btn {
+padding: 12px 24px;
+border-radius: 20px;
+border: none;
+cursor: pointer;
+font-weight: 500;
+display: inline-flex;
+align-items: center;
+gap: 8px;
+transition: transform 0.1s;
+text-decoration: none;
+}
 
-    .btn:active { transform: scale(0.95); }
-    .btn-primary { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
-    .btn-secondary { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
-    .btn-error { background: var(--md-sys-color-error-container); color: var(--md-sys-color-on-error-container); }
-    .btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 12px; }
+.btn:active { transform: scale(0.95);
+}
+.btn-primary { background: var(--md-sys-color-primary);
+color: var(--md-sys-color-on-primary);
+}
+.btn-secondary { background: var(--md-sys-color-secondary-container);
+color: var(--md-sys-color-on-secondary-container);
+}
+.btn-error { background: var(--md-sys-color-error-container);
+color: var(--md-sys-color-on-error-container);
+}
+.btn-sm { padding: 6px 12px;
+font-size: 12px;
+border-radius: 12px;
+}
 
-    .output-section { background: #282A2C; padding: 20px; border-radius: 12px; }
-    .canvas-wrapper { 
-        margin-top: 16px; 
-        background: #000; 
-        border-radius: 8px; 
-        overflow: auto; 
-        display: flex; 
-        justify-content: center; 
-        padding: 10px;
-    }
-    canvas { max-width: 100%; height: auto; }
-    
-    /* Compression Results List */
-    .compression-list { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
-    .comp-item {
-      display: flex;
-      align-items: center;
-      background: #333537;
-      padding: 10px;
-      border-radius: 8px;
-      gap: 12px;
-    }
-    .comp-thumb { width: 50px; height: 50px; border-radius: 6px; object-fit: cover; background: #000; }
-    .comp-info { flex: 1; display: flex; flex-direction: column; gap: 2px; }
-    .comp-name { font-size: 14px; font-weight: 500; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px; }
-    .comp-stats { font-size: 12px; color: var(--md-sys-color-primary); }
-    .comp-stats span { color: var(--md-sys-color-on-surface-variant); text-decoration: line-through; margin-right: 6px; }
+.output-section { background: #282A2C;
+padding: 20px;
+border-radius: 12px;
+}
+.canvas-wrapper {
+margin-top: 16px;
+background: #000;
+border-radius: 8px;
+overflow: auto;
+display: flex;
+justify-content: center;
+padding: 10px;
+}
+canvas { max-width: 100%;
+height: auto;
+}
 
-    .hidden { display: none !important; }
-  </style>
+/* Compression Results List */
+.compression-list { display: flex;
+flex-direction: column;
+gap: 12px;
+margin-top: 16px;
+}
+.comp-item {
+display: flex;
+align-items: center;
+background: #333537;
+padding: 10px;
+border-radius: 8px;
+gap: 12px;
+}
+.comp-thumb { width: 50px;
+height: 50px;
+border-radius: 6px;
+object-fit: cover;
+background: #000;
+}
+.comp-info { flex: 1;
+display: flex;
+flex-direction: column;
+gap: 2px;
+}
+.comp-name { font-size: 14px;
+font-weight: 500;
+color: #fff;
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
+max-width: 200px;
+}
+.comp-stats { font-size: 12px;
+color: var(--md-sys-color-primary);
+}
+.comp-stats span { color: var(--md-sys-color-on-surface-variant);
+text-decoration: line-through;
+margin-right: 6px;
+}
+
+.hidden { display: none !important;
+}
+</style>
 
 <!-- service worker -->
 <script>
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js")
-      .then(() => console.log("PWA Service Worker registered"))
-      .catch(err => console.error("SW failed", err));
-  });
+window.addEventListener("load", () => {
+navigator.serviceWorker.register("sw.js")
+.then(() => console.log("PWA Service Worker registered"))
+.catch(err => console.error("SW failed", err));
+});
 }
-        </script>
-  
+</script>
+
 </head>
 <body>
 
 <div class="container">
-  <div class="app-bar">
-    <h1 class="app-bar-title"><i class="fa-solid fa-photo-film"></i> Pro Image Studio</h1>
-    <div class="app-bar-subtitle">Advanced Image Processing</div>
-    
-    <div class="mode-switcher">
-      <button class="mode-btn active" onclick="switchMode('combine')" id="btnCombineMode">Combiner</button>
-      <button class="mode-btn" onclick="switchMode('compress')" id="btnCompressMode">Compressor</button>
-    </div>
-  </div>
+<div class="app-bar">
+<h1 class="app-bar-title"><i class="fa-solid fa-photo-film"></i> Pro Image Studio</h1>
+<div class="app-bar-subtitle">
+Advanced Image Processing
+</div>
 
-  <div class="content">
-    <div class="image-management">
-      <div class="control-group">
-        <label class="control-label">Add Images</label>
-        <input type="file" id="fileInput" multiple accept="image/*" class="file-input-custom">
-      </div>
-      <div id="imageList" class="image-list"></div>
-    </div>
+<div class="mode-switcher">
+<button class="mode-btn active" onclick="switchMode('combine')" id="btnCombineMode">Combiner</button>
+<button class="mode-btn" onclick="switchMode('compress')" id="btnCompressMode">Compressor</button>
+</div>
+</div>
 
-    <div class="controls-grid">
-      <div class="control-group" id="orientationGroup">
-        <label class="control-label">Orientation</label>
-        <select id="orientation">
-          <option value="horizontal">Horizontal (Side by Side)</option>
-          <option value="vertical">Vertical (Stacked)</option>
-        </select>
-      </div>
-      <div class="control-group">
-        <label class="control-label">Format</label>
-        <select id="format">
-          <option value="image/jpeg">JPEG</option>
-          <option value="image/png">PNG</option>
-          <option value="image/webp">WebP</option>
-        </select>
-      </div>
-      <div class="control-group">
-        <label class="control-label">Quality (<span id="qVal">0.90</span>)</label>
-        <input type="range" id="quality" min="0.1" max="1" step="0.05" value="0.90">
-      </div>
-      <div class="control-group">
-        <label class="control-label">Max Dimension (px)</label>
-        <input type="number" id="maxDim" value="8096">
-      </div>
-    </div>
+<div class="content">
+<div class="image-management">
+<div class="control-group">
+<label class="control-label">Add Images</label>
+<input type="file" id="fileInput" multiple accept="image/*" class="file-input-custom">
+</div>
+<div id="imageList" class="image-list"></div>
+</div>
 
-    <div class="button-row" style="display:flex; gap:12px; margin-bottom:24px; flex-wrap:wrap;">
-      <button id="processBtn" class="btn btn-primary"><i class="fa-solid fa-layer-group"></i> Combine All</button>
-      <button id="reverseBtn" class="btn btn-secondary"><i class="fa-solid fa-retweet"></i> Reverse Order</button>
-      <button id="clearBtn" class="btn btn-error"><i class="fa-solid fa-trash"></i> Clear All</button>
-      
-      <a id="downloadBtn" class="btn btn-primary hidden" style="background: var(--md-sys-color-tertiary); color: var(--md-sys-color-on-tertiary);">
-        <i class="fa-solid fa-download"></i> Download Result
-      </a>
-    </div>
+<div class="controls-grid">
+<div class="control-group" id="orientationGroup">
+<label class="control-label">Orientation</label>
+<select id="orientation">
+<option value="horizontal">Horizontal (Side by Side)</option>
+<option value="vertical">Vertical (Stacked)</option>
+</select>
+</div>
+<div class="control-group">
+<label class="control-label">Format</label>
+<select id="format">
+<option value="image/jpeg">JPEG</option>
+<option value="image/png">PNG</option>
+<option value="image/webp">WebP</option>
+</select>
+</div>
+<div class="control-group">
+<label class="control-label">Quality (<span id="qVal">0.90</span>)</label>
+<input type="range" id="quality" min="0.1" max="1" step="0.05" value="0.90">
+</div>
+<div class="control-group">
+<label class="control-label">Max Dimension (px)</label>
+<input type="number" id="maxDim" value="8096">
+</div>
+</div>
 
-    <div class="output-section">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-weight:500;" id="outputTitle">Output Preview</span>
-        <span id="outputInfo" style="font-size:12px; opacity:0.7;">No output yet</span>
-      </div>
-      
-      <div id="combinerOutput" class="canvas-wrapper">
-        <canvas id="canvas"></canvas>
-      </div>
+<div class="button-row" style="display:flex; gap:12px; margin-bottom:24px; flex-wrap:wrap;">
+<button id="processBtn" class="btn btn-primary"><i class="fa-solid fa-layer-group"></i> Combine All</button>
+<button id="reverseBtn" class="btn btn-secondary"><i class="fa-solid fa-retweet"></i> Reverse Order</button>
+<button id="clearBtn" class="btn btn-error"><i class="fa-solid fa-trash"></i> Clear All</button>
 
-      <div id="compressorOutput" class="compression-list hidden">
-        </div>
-    </div>
-  </div>
+<a id="downloadBtn" class="btn btn-primary hidden" style="background: var(--md-sys-color-tertiary); color: var(--md-sys-color-on-tertiary);">
+<i class="fa-solid fa-download"></i> Download Result
+</a>
+</div>
+
+<div class="output-section">
+<div style="display:flex; justify-content:space-between; align-items:center;">
+<span style="font-weight:500;" id="outputTitle">Output Preview</span>
+<span id="outputInfo" style="font-size:12px; opacity:0.7;">No output yet</span>
+</div>
+
+<div id="combinerOutput" class="canvas-wrapper">
+<canvas id="canvas"></canvas>
+</div>
+
+<div id="compressorOutput" class="compression-list hidden">
+</div>
+</div>
+</div>
 </div>
 
 <script>
-  // State
-  let imagesArray = [];
-  let currentMode = 'combine'; // 'combine' or 'compress'
+// State
+let imagesArray = [];
+let currentMode = 'combine'; // 'combine' or 'compress'
 
-  // DOM Elements
-  const fileInput = document.getElementById('fileInput');
-  const imageList = document.getElementById('imageList');
-  const canvas = document.getElementById('canvas');
-  const ctx = canvas.getContext('2d');
-  
-  const processBtn = document.getElementById('processBtn');
-  const reverseBtn = document.getElementById('reverseBtn');
-  const clearBtn = document.getElementById('clearBtn');
-  const downloadBtn = document.getElementById('downloadBtn');
-  
-  const qualityInput = document.getElementById('quality');
-  const qValDisplay = document.getElementById('qVal');
-  const orientationGroup = document.getElementById('orientationGroup');
-  const combinerOutput = document.getElementById('combinerOutput');
-  const compressorOutput = document.getElementById('compressorOutput');
-  const outputInfo = document.getElementById('outputInfo');
+// DOM Elements
+const fileInput = document.getElementById('fileInput');
+const imageList = document.getElementById('imageList');
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
 
-  // --- Mode Switching ---
-  window.switchMode = function(mode) {
-    currentMode = mode;
-    
-    // UI Toggles
-    document.getElementById('btnCombineMode').className = `mode-btn ${mode === 'combine' ? 'active' : ''}`;
-    document.getElementById('btnCompressMode').className = `mode-btn ${mode === 'compress' ? 'active' : ''}`;
+const processBtn = document.getElementById('processBtn');
+const reverseBtn = document.getElementById('reverseBtn');
+const clearBtn = document.getElementById('clearBtn');
+const downloadBtn = document.getElementById('downloadBtn');
 
-    if (mode === 'combine') {
-      orientationGroup.classList.remove('hidden');
-      processBtn.innerHTML = '<i class="fa-solid fa-layer-group"></i> Combine All';
-      combinerOutput.classList.remove('hidden');
-      compressorOutput.classList.add('hidden');
-      if (!downloadBtn.dataset.tempHidden) downloadBtn.classList.remove('hidden'); // Restore DL button if valid
-    } else {
-      orientationGroup.classList.add('hidden');
-      processBtn.innerHTML = '<i class="fa-solid fa-compress"></i> Compress All';
-      combinerOutput.classList.add('hidden');
-      compressorOutput.classList.remove('hidden');
-      downloadBtn.dataset.tempHidden = true; // Mark to restore later
-      downloadBtn.classList.add('hidden'); // Hide main download button in compress mode
-    }
-    
-    // Reset output text
-    outputInfo.textContent = 'Ready to process';
-  };
+const qualityInput = document.getElementById('quality');
+const qValDisplay = document.getElementById('qVal');
+const orientationGroup = document.getElementById('orientationGroup');
+const combinerOutput = document.getElementById('combinerOutput');
+const compressorOutput = document.getElementById('compressorOutput');
+const outputInfo = document.getElementById('outputInfo');
+// filename extract
+function getFileNameWithoutExtension(file) {
+if (!file || !file.name) return "";
+return file.name.replace(/\.[^/.]+$/, "");
+}
+// --- Mode Switching ---
+window.switchMode = function(mode) {
+currentMode = mode;
 
-  // --- File Management ---
-  fileInput.addEventListener('change', (e) => {
-    const files = Array.from(e.target.files);
-    imagesArray = [...imagesArray, ...files];
-    renderThumbnails();
-    fileInput.value = '';
-    resetOutputs();
-  });
+// UI Toggles
+document.getElementById('btnCombineMode').className = `mode-btn ${mode === 'combine' ? 'active': ''}`;
+document.getElementById('btnCompressMode').className = `mode-btn ${mode === 'compress' ? 'active': ''}`;
 
-  function renderThumbnails() {
-    imageList.innerHTML = '';
-    imagesArray.forEach((file, index) => {
-      const wrapper = document.createElement('div');
-      wrapper.className = 'image-item';
-      
-      const img = document.createElement('img');
-      img.src = URL.createObjectURL(file);
-      
-      const rmv = document.createElement('button');
-      rmv.className = 'remove-btn';
-      rmv.innerHTML = '<i class="fa-solid fa-xmark"></i>';
-      rmv.onclick = () => {
-        imagesArray.splice(index, 1);
-        renderThumbnails();
-        resetOutputs();
-      };
+if (mode === 'combine') {
+orientationGroup.classList.remove('hidden');
+processBtn.innerHTML = '<i class="fa-solid fa-layer-group"></i> Combine All';
+combinerOutput.classList.remove('hidden');
+compressorOutput.classList.add('hidden');
+if (!downloadBtn.dataset.tempHidden) downloadBtn.classList.remove('hidden'); // Restore DL button if valid
+} else {
+orientationGroup.classList.add('hidden');
+processBtn.innerHTML = '<i class="fa-solid fa-compress"></i> Compress All';
+combinerOutput.classList.add('hidden');
+compressorOutput.classList.remove('hidden');
+downloadBtn.dataset.tempHidden = true; // Mark to restore later
+downloadBtn.classList.add('hidden'); // Hide main download button in compress mode
+}
 
-      wrapper.appendChild(img);
-      wrapper.appendChild(rmv);
-      imageList.appendChild(wrapper);
-    });
-  }
+// Reset output text
+outputInfo.textContent = 'Ready to process';
+};
 
-  // --- Controls ---
-  qualityInput.oninput = () => qValDisplay.textContent = qualityInput.value;
+// --- File Management ---
+fileInput.addEventListener('change', (e) => {
+const files = Array.from(e.target.files);
+imagesArray = [...imagesArray, ...files];
+renderThumbnails();
+fileInput.value = '';
+resetOutputs();
+});
 
-  reverseBtn.onclick = () => {
-    imagesArray.reverse();
-    renderThumbnails();
-    resetOutputs();
-  };
+function renderThumbnails() {
+imageList.innerHTML = '';
+imagesArray.forEach((file, index) => {
+const wrapper = document.createElement('div');
+wrapper.className = 'image-item';
 
-  clearBtn.onclick = () => {
-    imagesArray = [];
-    renderThumbnails();
-    resetOutputs();
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    canvas.width = canvas.height = 0;
-  };
+const img = document.createElement('img');
+img.src = URL.createObjectURL(file);
 
-  function resetOutputs() {
-    downloadBtn.classList.add('hidden');
-    compressorOutput.innerHTML = '';
-    outputInfo.textContent = 'No output yet';
-  }
+const rmv = document.createElement('button');
+rmv.className = 'remove-btn';
+rmv.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+rmv.onclick = () => {
+imagesArray.splice(index, 1);
+renderThumbnails();
+resetOutputs();
+};
 
-  function loadImage(file) {
-    return new Promise((res) => {
-      const img = new Image();
-      img.onload = () => res(img);
-      img.src = URL.createObjectURL(file);
-    });
-  }
+wrapper.appendChild(img);
+wrapper.appendChild(rmv);
+imageList.appendChild(wrapper);
+});
+}
 
-  function formatBytes(bytes) {
-    if (bytes === 0) return '0 Bytes';
-    const k = 1024;
-    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-  }
+// --- Controls ---
+qualityInput.oninput = () => qValDisplay.textContent = qualityInput.value;
 
-  // --- Main Logic ---
-  processBtn.onclick = async () => {
-    if (imagesArray.length === 0) return alert('Please add images first.');
-    
-    processBtn.disabled = true;
-    const originalText = processBtn.innerHTML;
-    processBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing...';
+reverseBtn.onclick = () => {
+imagesArray.reverse();
+renderThumbnails();
+resetOutputs();
+};
 
-    try {
-      const loadedImgs = await Promise.all(imagesArray.map(f => loadImage(f)));
-      const maxDimLimit = parseInt(document.getElementById('maxDim').value) || 4096;
-      const mime = document.getElementById('format').value;
-      const q = parseFloat(qualityInput.value);
+clearBtn.onclick = () => {
+imagesArray = [];
+renderThumbnails();
+resetOutputs();
+ctx.clearRect(0, 0, canvas.width, canvas.height);
+canvas.width = canvas.height = 0;
+};
 
-      if (currentMode === 'combine') {
-        // --- COMBINER MODE ---
-        if (imagesArray.length < 2) {
-          alert('Combiner requires at least 2 images.');
-          throw new Error('Not enough images');
-        }
+function resetOutputs() {
+downloadBtn.classList.add('hidden');
+compressorOutput.innerHTML = '';
+outputInfo.textContent = 'No output yet';
+}
 
-        const isHoriz = document.getElementById('orientation').value === 'horizontal';
-        let totalWidth = 0, totalHeight = 0;
-        const drawData = [];
+function loadImage(file) {
+return new Promise((res) => {
+const img = new Image();
+img.onload = () => res(img);
+img.src = URL.createObjectURL(file);
+});
+}
 
-        // Layout calc
-        if (isHoriz) {
-          const targetH = Math.max(...loadedImgs.map(i => i.height));
-          loadedImgs.forEach(img => {
-            const scale = targetH / img.height;
-            const w = img.width * scale;
-            drawData.push({ img, x: totalWidth, y: 0, w: w, h: targetH });
-            totalWidth += w;
-            totalHeight = targetH;
-          });
-        } else {
-          const targetW = Math.max(...loadedImgs.map(i => i.width));
-          loadedImgs.forEach(img => {
-            const scale = targetW / img.width;
-            const h = img.height * scale;
-            drawData.push({ img, x: 0, y: totalHeight, w: targetW, h: h });
-            totalHeight += h;
-            totalWidth = targetW;
-          });
-        }
+function formatBytes(bytes) {
+if (bytes === 0) return '0 Bytes';
+const k = 1024;
+const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+const i = Math.floor(Math.log(bytes) / Math.log(k));
+return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+}
 
-        // Scaling
-        const finalScale = Math.min(1, maxDimLimit / Math.max(totalWidth, totalHeight));
-        canvas.width = totalWidth * finalScale;
-        canvas.height = totalHeight * finalScale;
+// --- Main Logic ---
+processBtn.onclick = async () => {
+if (imagesArray.length === 0) return alert('Please add images first.');
 
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        drawData.forEach(d => {
-          ctx.drawImage(d.img, d.x * finalScale, d.y * finalScale, d.w * finalScale, d.h * finalScale);
-        });
+processBtn.disabled = true;
+const originalText = processBtn.innerHTML;
+processBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing...';
 
-        canvas.toBlob((blob) => {
-          if (!blob) return;
-          const url = URL.createObjectURL(blob);
-          downloadBtn.href = url;
-          downloadBtn.download = `combined.${mime.split('/')[1]}`;
-          downloadBtn.classList.remove('hidden');
-          downloadBtn.dataset.tempHidden = ""; // Clear temp flag
-          outputInfo.textContent = `${Math.round(canvas.width)}×${Math.round(canvas.height)} px — ${formatBytes(blob.size)}`;
-        }, mime, q);
+try {
+const loadedImgs = await Promise.all(imagesArray.map(f => loadImage(f)));
+const maxDimLimit = parseInt(document.getElementById('maxDim').value) || 4096;
+const mime = document.getElementById('format').value;
+const q = parseFloat(qualityInput.value);
 
-      } else {
-        // --- COMPRESSOR MODE ---
-        compressorOutput.innerHTML = '';
-        let processedCount = 0;
+if (currentMode === 'combine') {
+// --- COMBINER MODE ---
+if (imagesArray.length < 2) {
+alert('Combiner requires at least 2 images.');
+throw new Error('Not enough images');
+}
 
-        for (let i = 0; i < loadedImgs.length; i++) {
-          const img = loadedImgs[i];
-          const originalFile = imagesArray[i];
-          
-          // Canvas for single image
-          const tempCanvas = document.createElement('canvas');
-          let w = img.width;
-          let h = img.height;
+const isHoriz = document.getElementById('orientation').value === 'horizontal';
+let totalWidth = 0, totalHeight = 0;
+const drawData = [];
 
-          // Resize logic
-          if (w > maxDimLimit || h > maxDimLimit) {
-            const ratio = w / h;
-            if (w > h) { w = maxDimLimit; h = maxDimLimit / ratio; }
-            else { h = maxDimLimit; w = maxDimLimit * ratio; }
-          }
+// Layout calc
+if (isHoriz) {
+const targetH = Math.max(...loadedImgs.map(i => i.height));
+loadedImgs.forEach(img => {
+const scale = targetH / img.height;
+const w = img.width * scale;
+drawData.push({ img, x: totalWidth, y: 0, w: w, h: targetH });
+totalWidth += w;
+totalHeight = targetH;
+});
+} else {
+const targetW = Math.max(...loadedImgs.map(i => i.width));
+loadedImgs.forEach(img => {
+const scale = targetW / img.width;
+const h = img.height * scale;
+drawData.push({ img, x: 0, y: totalHeight, w: targetW, h: h });
+totalHeight += h;
+totalWidth = targetW;
+});
+}
 
-          tempCanvas.width = w;
-          tempCanvas.height = h;
-          const tCtx = tempCanvas.getContext('2d');
-          tCtx.drawImage(img, 0, 0, w, h);
+// Scaling
+const finalScale = Math.min(1, maxDimLimit / Math.max(totalWidth, totalHeight));
+canvas.width = totalWidth * finalScale;
+canvas.height = totalHeight * finalScale;
 
-          // Compress and Render Item
-          await new Promise(resolve => {
-            tempCanvas.toBlob(blob => {
-              const url = URL.createObjectURL(blob);
-              const ext = mime.split('/')[1];
-              
-              const item = document.createElement('div');
-              item.className = 'comp-item';
-              item.innerHTML = `
-                <img src="${url}" class="comp-thumb">
-                <div class="comp-info">
-                  <div class="comp-name">${originalFile.name}</div>
-                  <div class="comp-stats">
-                    <span>${formatBytes(originalFile.size)}</span> 
-                    <b>${formatBytes(blob.size)}</b>
-                  </div>
-                </div>
-                <a href="${url}" download="compressed-${originalFile.name}.${ext}" class="btn btn-sm btn-primary">
-                  <i class="fa-solid fa-download"></i> Save
-                </a>
-              `;
-              compressorOutput.appendChild(item);
-              resolve();
-            }, mime, q);
-          });
-          processedCount++;
-        }
-        outputInfo.textContent = `Processed ${processedCount} images successfully`;
-      }
+ctx.clearRect(0, 0, canvas.width, canvas.height);
+drawData.forEach(d => {
+ctx.drawImage(d.img, d.x * finalScale, d.y * finalScale, d.w * finalScale, d.h * finalScale);
+});
 
-    } catch (err) {
-      console.error(err);
-      alert('Error processing images.');
-    } finally {
-      processBtn.disabled = false;
-      processBtn.innerHTML = originalText;
-    }
-  };
+canvas.toBlob((blob) => {
+if (!blob) return;
+const url = URL.createObjectURL(blob);
+downloadBtn.href = url;
+downloadBtn.download = `combined.${mime.split('/')[1]}`;
+downloadBtn.classList.remove('hidden');
+downloadBtn.dataset.tempHidden = ""; // Clear temp flag
+outputInfo.textContent = `${Math.round(canvas.width)}×${Math.round(canvas.height)} px — ${formatBytes(blob.size)}`;
+}, mime, q);
 
-  // Init default text
-  switchMode('combine');
-  
+} else {
+// --- COMPRESSOR MODE ---
+compressorOutput.innerHTML = '';
+let processedCount = 0;
+
+for (let i = 0; i < loadedImgs.length; i++) {
+const img = loadedImgs[i];
+const originalFile = imagesArray[i];
+
+// Canvas for single image
+const tempCanvas = document.createElement('canvas');
+let w = img.width;
+let h = img.height;
+
+// Resize logic
+if (w > maxDimLimit || h > maxDimLimit) {
+const ratio = w / h;
+if (w > h) { w = maxDimLimit; h = maxDimLimit / ratio; } else { h = maxDimLimit; w = maxDimLimit * ratio; }
+}
+
+tempCanvas.width = w;
+tempCanvas.height = h;
+const tCtx = tempCanvas.getContext('2d');
+tCtx.drawImage(img, 0, 0, w, h);
+console.log(`${Math.round(w)}×${Math.round(h)} px`);
+// Compress and Render Item
+await new Promise(resolve => {
+tempCanvas.toBlob(blob => {
+const url = URL.createObjectURL(blob);
+const ext = mime.split('/')[1];
+const nameOrg = getFileNameWithoutExtension(originalFile);
+const item = document.createElement('div');
+item.className = 'comp-item';
+item.innerHTML = `
+<img src="${url}" class="comp-thumb">
+<div class="comp-info">
+<div class="comp-name">${originalFile.name}</div>
+<div class="comp-stats">
+<span>${formatBytes(originalFile.size)}</span>
+<b>${formatBytes(blob.size)} <br> (${Math.round(w)}×${Math.round(h)} px)</b>
+</div>
+</div>
+<a href="${url}" download="compressed-${nameOrg}.${ext}" class="btn btn-sm btn-primary">
+<i class="fa-solid fa-download"></i> Save
+</a>
+`;
+compressorOutput.appendChild(item);
+resolve();
+}, mime, q);
+});
+processedCount++;
+}
+outputInfo.textContent = `Processed ${processedCount} images successfully`;
+}
+
+} catch (err) {
+console.error(err);
+alert('Error processing images.');
+} finally {
+processBtn.disabled = false;
+processBtn.innerHTML = originalText;
+}
+};
+
+// Init default text
+switchMode('combine');
+
 </script>
 
-  <script src="installer.js">
-  </script>
+<script src="installer.js">
+</script>
 
 </body>
 </html>
