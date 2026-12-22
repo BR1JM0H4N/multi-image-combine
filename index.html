@@ -2,762 +2,1723 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1A1C1E">
-<title>Pro Image Studio — Combine & Compress</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#11140F" />
+  <title>Pro Image Studio</title>
+  <script src="./jszip.min.js"></script>
+  <style>
+  :root {
+    --primary: var(--md-primary, #ACD299);
+    --onPrimary: var(--md-onPrimary, #173807);
+    --primaryContainer: var(--md-primaryContainer, #2F4F22);
+    --onPrimaryContainer: var(--md-onPrimaryContainer, #C7EEB3);
+    --secondary: var(--md-secondary, #BCCBB1);
+    --onSecondary: var(--md-onSecondary, #283421);
+    --secondaryContainer: var(--md-secondaryContainer, #3E4B37);
+    --onSecondaryContainer: var(--md-onSecondaryContainer, #D8E7CC);
+    --error: var(--md-error, #F2B8B5);
+    --onError: var(--md-onError, #601410);
+    --errorContainer: var(--md-errorContainer, #8C1D18);
+    --onErrorContainer: var(--md-onErrorContainer, #F9DEDC);
+    --surface: var(--md-surface, #11140F);
+    --onSurface: var(--md-onSurface, #E2E3DA);
+    --surfaceVariant: var(--md-surfaceVariant, #424940);
+    --onSurfaceVariant: var(--md-onSurfaceVariant, #C2C8BC);
+    --surfaceContainerLowest: var(--md-surfaceContainerLowest, #0C0F0A);
+    --surfaceContainerLow: var(--md-surfaceContainerLow, #191D16);
+    --surfaceContainer: var(--md-surfaceContainer, #1D211A);
+    --surfaceContainerHigh: var(--md-surfaceContainerHigh, #272B24);
+    --surfaceContainerHighest: var(--md-surfaceContainerHighest, #32362E);
+    --surfaceDim: var(--md-surfaceDim, #11140F);
+    --surfaceBright: var(--md-surfaceBright, #373B33);
+    --outline: var(--md-outline, #8C9387);
+    --outlineVariant: var(--md-outlineVariant, #424940);
+    color-scheme: dark;
+  }
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  html {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  * {
+    box-sizing: inherit;
+    -webkit-tap-highlight-color: transparent;
+  }
+  input[type="range"] {
+    pointer-events: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    pointer-events: auto;
+  }
+  input[type="range"]::-moz-range-thumb {
+    pointer-events: auto;
+  }
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, Roboto, "Segoe UI", sans-serif;
+    background: var(--surface);
+    color: var(--onSurface);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
 
-<style>
-:root {
-/* Material You Dark Theme Colors */
---md-sys-color-primary: #A8C7FA;
---md-sys-color-on-primary: #002E6B;
---md-sys-color-primary-container: #004494;
---md-sys-color-on-primary-container: #D6E3FF;
---md-sys-color-secondary: #BCC7DC;
---md-sys-color-on-secondary: #273141;
---md-sys-color-secondary-container: #3D4758;
---md-sys-color-on-secondary-container: #D8E3F8;
---md-sys-color-tertiary: #D9BCDF;
---md-sys-color-on-tertiary: #3E2845;
---md-sys-color-tertiary-container: #553E5D;
---md-sys-color-on-tertiary-container: #F5DBFB;
---md-sys-color-error: #FFB4AB;
---md-sys-color-on-error: #690005;
---md-sys-color-error-container: #93000A;
---md-sys-color-on-error-container: #FFDAD6;
---md-sys-color-background: #1A1C1E;
---md-sys-color-on-background: #E2E2E5;
---md-sys-color-surface: #1A1C1E;
---md-sys-color-on-surface: #E2E2E5;
---md-sys-color-surface-variant: #43474E;
---md-sys-color-on-surface-variant: #C3C6CF;
---md-sys-outline: #8D9199;
---md-sys-outline-variant: #43474E;
---md-sys-elevation-1: 0 1px 2px rgba(0,0,0,0.3), 0 1px 3px 1px rgba(0,0,0,0.15);
---md-sys-elevation-2: 0 1px 2px rgba(0,0,0,0.3), 0 2px 6px 2px rgba(0,0,0,0.15);
---md-sys-shape-corner-extra-large: 28px;
---md-sys-shape-corner-medium: 12px;
---md-sys-shape-corner-small: 8px;
-}
+  /* ===== COLLAPSING HEADER ===== */
+  .app-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    padding-top: env(safe-area-inset-top, 0px);
+    height: calc(168px + env(safe-area-inset-top, 0px));
+    border-radius: 0 0 28px 28px;
+    background: color-mix(in srgb, var(--surfaceContainerHigh) 0%, transparent);
+    box-shadow: 0 10px 30px color-mix(in srgb, var(--surfaceContainerLowest) 0%, transparent);
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .header-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    pointer-events: auto;
+  }
+  .hdr-logo,
+  .hdr-title {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+  .hdr-logo {
+    width: 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .hdr-logo svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    filter: drop-shadow(0 6px 14px color-mix(in srgb, var(--primary) 26%, transparent));
+  }
+  .hdr-title {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    color: var(--onSurface);
+    white-space: nowrap;
+  }
+  .header-spacer {
+    height: calc(168px + env(safe-area-inset-top, 0px));
+    width: 100%;
+    flex-shrink: 0;
+  }
 
-* {
-margin: 0;
-padding: 0;
-box-sizing: border-box;
--webkit-tap-highlight-color: transparent;
-}
+  /* ===== MAIN LAYOUT ===== */
+  main {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 12px 16px calc(112px + env(safe-area-inset-bottom, 0px));
+    min-height: calc(100vh + 160px);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
 
-body {
-font-family: 'Roboto', sans-serif;
-background: var(--md-sys-color-background);
-color: var(--md-sys-color-on-background);
-padding: 16px;
-display: flex;
-justify-content: center;
-min-height: 100vh;
-}
+  .tab-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    animation: fadeUp 0.25s cubic-bezier(0.2, 0, 0, 1);
+  }
+  .tab-panel.hidden {
+    display: none;
+  }
 
-.container {
-width: 100%;
-max-width: 900px;
-background: #1E2022;
-border-radius: var(--md-sys-shape-corner-extra-large);
-box-shadow: var(--md-sys-elevation-2);
-overflow: hidden;
-display: flex;
-flex-direction: column;
-}
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 
-.app-bar {
-padding: 24px;
-border-bottom: 1px solid var(--md-sys-outline-variant);
-}
+  /* ===== M3 CARDS ===== */
+  .card {
+    background: var(--surfaceContainer);
+    border-radius: 28px;
+    padding: 20px;
+    border: 1px solid color-mix(in srgb, var(--outlineVariant) 45%, transparent);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .card-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--onSurface);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-title svg {
+    width: 20px;
+    height: 20px;
+    fill: var(--primary);
+    flex-shrink: 0;
+  }
+  .card-subtitle {
+    font-size: 12px;
+    color: var(--onSurfaceVariant);
+    font-weight: 500;
+  }
 
-.app-bar-title {
-font-size: 22px;
-display: flex;
-align-items: center;
-gap: 12px;
-}
+  /* ===== DROP ZONE ===== */
+  .drop-zone {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 28px 20px;
+    background: var(--primaryContainer);
+    color: var(--onPrimaryContainer);
+    border: 2px dashed var(--primary);
+    border-radius: 24px;
+    cursor: pointer;
+    text-align: center;
+    transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease;
+  }
+  .drop-zone:active {
+    transform: scale(0.985);
+  }
+  .drop-zone.dragover {
+    background: color-mix(in srgb, var(--primary) 28%, var(--primaryContainer));
+    border-style: solid;
+    transform: scale(1.01);
+  }
+  .drop-zone input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+  }
+  .drop-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--primary) 20%, transparent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .drop-icon svg {
+    width: 28px;
+    height: 28px;
+    fill: var(--onPrimaryContainer);
+  }
+  .drop-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--onPrimaryContainer);
+  }
+  .drop-hint {
+    font-size: 12px;
+    color: color-mix(in srgb, var(--onPrimaryContainer) 78%, transparent);
+  }
 
-.app-bar-subtitle {
-font-size: 14px;
-color: var(--md-sys-color-on-surface-variant);
-margin-top: 4px;
-}
+  /* ===== IMAGE LIST / TILES ===== */
+  .image-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    gap: 10px;
+  }
+  .image-list:empty {
+    display: none;
+  }
+  .image-item {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    background: var(--surfaceContainerHigh);
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--outlineVariant) 55%, transparent);
+  }
+  .image-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .image-badge {
+    position: absolute;
+    left: 6px;
+    bottom: 6px;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 9999px;
+    background: color-mix(in srgb, var(--surfaceContainerLowest) 78%, transparent);
+    color: var(--onSurface);
+    font-size: 11px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(6px);
+  }
+  .remove-btn {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: none;
+    background: var(--errorContainer);
+    color: var(--onErrorContainer);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.12s ease;
+  }
+  .remove-btn:active {
+    transform: scale(0.9);
+  }
+  .remove-btn svg {
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+  }
 
-/* Mode Switcher */
-.mode-switcher {
-display: flex;
-background: var(--md-sys-color-surface-variant);
-padding: 4px;
-border-radius: 20px;
-margin-top: 16px;
-width: fit-content;
-}
+  /* ===== CONTROLS ===== */
+  .controls-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  @media (max-width: 480px) {
+    .controls-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: var(--surfaceContainerHigh);
+    padding: 14px 16px;
+    border-radius: 18px;
+  }
+  .control-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--onSurfaceVariant);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .value-pill {
+    background: var(--secondaryContainer);
+    color: var(--onSecondaryContainer);
+    padding: 2px 10px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  select,
+  input[type="number"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 14px;
+    border: 1px solid color-mix(in srgb, var(--outline) 45%, transparent);
+    background: var(--surfaceContainerLowest);
+    color: var(--onSurface);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    outline: none;
+    transition: border-color 0.2s ease;
+  }
+  select:focus,
+  input[type="number"]:focus {
+    border-color: var(--primary);
+  }
+  .select-wrap {
+    position: relative;
+  }
+  .select-wrap::after {
+    content: "";
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid var(--onSurfaceVariant);
+    border-bottom: 2px solid var(--onSurfaceVariant);
+    transform: translateY(-65%) rotate(45deg);
+    pointer-events: none;
+  }
 
-.mode-btn {
-padding: 8px 20px;
-border-radius: 16px;
-border: none;
-background: transparent;
-color: var(--md-sys-color-on-surface-variant);
-cursor: pointer;
-font-weight: 500;
-transition: all 0.2s ease;
-}
+  /* ===== CUSTOM M3 SLIDER ===== */
+  .slider-wrap {
+    position: relative;
+    height: 32px;
+    display: flex;
+    align-items: center;
+  }
+  input[type="range"].m3-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 14px;
+    border-radius: 9999px;
+    background: linear-gradient(
+      90deg,
+      var(--primary) 0%,
+      var(--primary) var(--fill, 88.8%),
+      var(--secondaryContainer) var(--fill, 88.8%),
+      var(--secondaryContainer) 100%
+    );
+    outline: none;
+    margin: 0;
+  }
+  input[type="range"].m3-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 6px;
+    height: 28px;
+    border-radius: 9999px;
+    background: var(--primary);
+    box-shadow: 0 0 0 4px var(--surfaceContainerHigh);
+    cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+  input[type="range"].m3-slider::-webkit-slider-thumb:active {
+    transform: scaleY(1.12);
+  }
+  input[type="range"].m3-slider::-moz-range-thumb {
+    width: 6px;
+    height: 28px;
+    border: none;
+    border-radius: 9999px;
+    background: var(--primary);
+    box-shadow: 0 0 0 4px var(--surfaceContainerHigh);
+    cursor: pointer;
+  }
 
-.mode-btn.active {
-background: var(--md-sys-color-primary);
-color: var(--md-sys-color-on-primary);
-box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-}
+  /* ===== BUTTONS ===== */
+  .button-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 22px;
+    border-radius: 9999px;
+    border: none;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 0.12s ease, opacity 0.2s ease, filter 0.2s ease;
+    white-space: nowrap;
+  }
+  .btn svg {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+    flex-shrink: 0;
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+  .btn:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: var(--onPrimary);
+    flex: 1 1 auto;
+  }
+  .btn-secondary {
+    background: var(--secondaryContainer);
+    color: var(--onSecondaryContainer);
+  }
+  .btn-error {
+    background: var(--errorContainer);
+    color: var(--onErrorContainer);
+  }
+  .btn-tonal-primary {
+    background: var(--primaryContainer);
+    color: var(--onPrimaryContainer);
+    width: 100%;
+  }
+  .btn-sm {
+    padding: 8px 14px;
+    font-size: 12px;
+    flex: 0 0 auto;
+  }
 
-.content {
-padding: 24px;
-}
+  /* ===== MESSAGES / STATUS BANNER ===== */
+  .status-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: 18px;
+    font-size: 13px;
+    font-weight: 500;
+    animation: fadeUp 0.2s ease;
+  }
+  .status-banner svg {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+    flex-shrink: 0;
+  }
+  .status-banner.ok {
+    background: var(--primaryContainer);
+    color: var(--onPrimaryContainer);
+  }
+  .status-banner.error {
+    background: var(--errorContainer);
+    color: var(--onErrorContainer);
+  }
 
-b {
-color: #75e600;
-}
+  /* ===== OUTPUT PREVIEW ===== */
+  .canvas-wrapper {
+    background: var(--surfaceContainerLowest);
+    border-radius: 20px;
+    padding: 12px;
+    min-height: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: auto;
+    border: 1px solid color-mix(in srgb, var(--outlineVariant) 40%, transparent);
+  }
+  canvas {
+    max-width: 100%;
+    height: auto;
+    border-radius: 12px;
+    display: block;
+  }
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 20px;
+    color: var(--onSurfaceVariant);
+    font-size: 13px;
+    text-align: center;
+  }
+  .empty-state svg {
+    width: 32px;
+    height: 32px;
+    fill: color-mix(in srgb, var(--onSurfaceVariant) 60%, transparent);
+  }
 
-.image-management {
-margin-bottom: 24px;
-background: #282A2C;
-padding: 16px;
-border-radius: var(--md-sys-shape-corner-medium);
-}
+  /* ===== COMPRESSION LIST ===== */
+  .compression-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .comp-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--surfaceContainerHigh);
+    padding: 10px 12px;
+    border-radius: 18px;
+    border: 1px solid color-mix(in srgb, var(--outlineVariant) 40%, transparent);
+  }
+  .comp-thumb {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    object-fit: cover;
+    background: var(--surfaceContainerLowest);
+    flex-shrink: 0;
+  }
+  .comp-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .comp-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--onSurface);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .comp-stats {
+    font-size: 12px;
+    color: var(--onSurfaceVariant);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .comp-old {
+    text-decoration: line-through;
+    opacity: 0.78;
+  }
+  .comp-new {
+    color: var(--primary);
+    font-weight: 600;
+  }
+  .comp-new.larger {
+    color: var(--error);
+  }
 
-.image-list {
-display: flex;
-flex-wrap: wrap;
-gap: 12px;
-margin-top: 16px;
-min-height: 100px;
-align-items: center;
-}
+  /* ===== ABOUT TAB & DEV CARD ===== */
+  .about-feature-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .feature-tile {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px;
+    background: var(--surfaceContainerHigh);
+    border-radius: 18px;
+  }
+  .feature-tile svg {
+    width: 22px;
+    height: 22px;
+    fill: var(--primary);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .feature-tile strong {
+    display: block;
+    font-size: 14px;
+    color: var(--onSurface);
+    margin-bottom: 2px;
+  }
+  .feature-tile span {
+    font-size: 12.5px;
+    color: var(--onSurfaceVariant);
+    line-height: 1.45;
+  }
 
-.image-item {
-position: relative;
-width: 100px;
-height: 100px;
-background: var(--md-sys-color-surface-variant);
-border-radius: var(--md-sys-shape-corner-small);
-overflow: hidden;
-border: 2px solid transparent;
-}
+  .dev-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px;
+    background: var(--primaryContainer);
+    color: var(--onPrimaryContainer);
+    border-radius: 24px;
+    text-decoration: none;
+    border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+    transition: transform 0.14s ease, filter 0.2s ease;
+  }
+  .dev-card:active {
+    transform: scale(0.97);
+  }
+  .dev-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 18px;
+    background: var(--primary);
+    color: var(--onPrimary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .dev-avatar svg {
+    width: 30px;
+    height: 30px;
+    fill: currentColor;
+  }
+  .dev-meta {
+    flex: 1;
+    min-width: 0;
+  }
+  .dev-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    opacity: 0.85;
+    font-weight: 600;
+  }
+  .dev-handle {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--onPrimaryContainer);
+  }
+  .dev-url {
+    font-size: 12px;
+    opacity: 0.82;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dev-arrow {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--onPrimaryContainer) 14%, transparent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .dev-arrow svg {
+    width: 20px;
+    height: 20px;
+    fill: var(--onPrimaryContainer);
+  }
 
-.image-item img {
-width: 100%;
-height: 100%;
-object-fit: cover;
-}
+  /* ===== BOTTOM NAVIGATION (M3) ===== */
+  .bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    background: var(--surfaceContainer);
+    border-radius: 28px 28px 0 0;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -8px 28px color-mix(in srgb, var(--surfaceContainerLowest) 55%, transparent);
+    border-top: 1px solid color-mix(in srgb, var(--outlineVariant) 40%, transparent);
+  }
+  .bottom-nav-inner {
+    max-width: 480px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 8px;
+  }
+  .nav-item {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--onSurfaceVariant);
+    font-family: inherit;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    padding: 0;
+    min-width: 72px;
+    transition: transform 0.12s ease;
+  }
+  .nav-item:active {
+    transform: scale(0.95);
+  }
+  .nav-pill {
+    width: 64px;
+    height: 32px;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    transition: background 0.22s cubic-bezier(0.2, 0, 0, 1);
+  }
+  .nav-pill svg {
+    width: 24px;
+    height: 24px;
+    fill: var(--onSurfaceVariant);
+    transition: fill 0.22s ease;
+  }
+  .nav-label {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: var(--onSurfaceVariant);
+    transition: color 0.22s ease, font-weight 0.22s ease;
+  }
+  .nav-item.active .nav-pill {
+    background: var(--secondaryContainer);
+  }
+  .nav-item.active .nav-pill svg {
+    fill: var(--onSecondaryContainer);
+  }
+  .nav-item.active .nav-label {
+    color: var(--onSurface);
+    font-weight: 600;
+  }
 
-.remove-btn {
-position: absolute;
-top: 4px;
-right: 4px;
-background: var(--md-sys-color-error);
-color: var(--md-sys-color-on-error);
-border: none;
-border-radius: 50%;
-width: 24px;
-height: 24px;
-cursor: pointer;
-font-size: 12px;
-display: flex;
-align-items: center;
-justify-content: center;
-}
+  /* ===== CENTRAL REUSABLE PROGRESS POPOVER ===== */
+  .pg-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: color-mix(in srgb, var(--surfaceContainerLowest) 72%, transparent);
+    backdrop-filter: blur(8px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .pg-overlay.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .pg-modal {
+    width: 100%;
+    max-width: 340px;
+    background: var(--surfaceContainerHigh);
+    color: var(--onSurface);
+    border-radius: 28px;
+    padding: 24px 22px 20px;
+    border: 1px solid color-mix(in srgb, var(--outlineVariant) 55%, transparent);
+    box-shadow: 0 20px 48px color-mix(in srgb, var(--surfaceContainerLowest) 65%, transparent);
+    transform: scale(0.94);
+    transition: transform 0.22s cubic-bezier(0.2, 0, 0, 1);
+    text-align: center;
+  }
+  .pg-overlay.open .pg-modal {
+    transform: scale(1);
+  }
+  .pg-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--onSurface);
+  }
+  .pg-detail {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: var(--onSurfaceVariant);
+    min-height: 18px;
+  }
+  .pg-pct {
+    margin-top: 8px;
+    display: inline-block;
+    padding: 2px 12px;
+    border-radius: 9999px;
+    background: var(--primaryContainer);
+    color: var(--onPrimaryContainer);
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
 
-.controls-grid {
-display: grid;
-grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-gap: 16px;
-padding: 16px;
-background: #282A2C;
-border-radius: var(--md-sys-shape-corner-medium);
-margin-bottom: 24px;
-}
+  /* ===== EXACT REUSABLE GLOWING PROGRESS BAR ===== */
+  .pg-bar {
+    margin-top: 12px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
 
-.control-group {
-display: flex;
-flex-direction: column;
-gap: 8px;
-}
+  .ldr-glowing-progress-bar {
+    --s: var(--ldr-size, 48px);
+    --c: var(--primary);
+    --w: calc(var(--s) * 6);
+    position: relative;
+    width: var(--w);
+    height: calc(var(--s) / 12);
+    border-radius: var(--s);
+    background: color-mix(in srgb, var(--c) 14%, transparent);
+  }
+  .ldr-glowing-progress-bar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--c) 15%, transparent), var(--c));
+    box-shadow: 0 0 calc(var(--s) / 6) color-mix(in srgb, var(--c) 45%, transparent);
+    transform-origin: left;
+    transform: scaleX(var(--p, 0));
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.45s ease;
+  }
+  .ldr-glowing-progress-bar span {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--s) / -8);
+    width: calc(var(--s) / 4);
+    height: calc(var(--s) / 4);
+    margin-top: calc(var(--s) / -8);
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--c) 25%, var(--onSurface)) 0 30%, var(--c) 70%);
+    box-shadow: 0 0 calc(var(--s) / 6) calc(var(--s) / 20) var(--c),
+                0 0 calc(var(--s) / 2) calc(var(--s) / 8) color-mix(in srgb, var(--c) 40%, transparent);
+    transform: translateX(calc(var(--w) * var(--p, 0)));
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  }
 
-.control-label {
-font-size: 12px;
-color: var(--md-sys-color-on-surface-variant);
-font-weight: 500;
-}
+  /* completion flourish: head bursts, fill fades */
+  .ldr-glowing-progress-bar.done::before { opacity: 0; }
+  .ldr-glowing-progress-bar.done span { animation: ldr-glowing-progress-bar-burst 0.45s ease-out forwards; }
+  @keyframes ldr-glowing-progress-bar-burst {
+    0%   { transform: translateX(var(--w)) scale(1); opacity: 1; }
+    40%  { transform: translateX(var(--w)) scale(1.7); opacity: 1; }
+    100% { transform: translateX(var(--w)) scale(2.4); opacity: 0; }
+  }
 
-select,
-input[type="number"],
-.file-input-custom {
-background: #333537;
-border: 1px solid var(--md-sys-outline);
-border-radius: 8px;
-padding: 10px;
-color: white;
-font-size: 14px;
-width: 100%;
-}
+  @media (prefers-reduced-motion: reduce) {
+    .ldr-glowing-progress-bar.done span { animation: none; opacity: 0; }
+  }
 
-.btn {
-padding: 12px 24px;
-border-radius: 20px;
-border: none;
-cursor: pointer;
-font-weight: 500;
-display: inline-flex;
-align-items: center;
-gap: 8px;
-transition: transform 0.1s;
-text-decoration: none;
-}
-
-.btn:active {
-transform: scale(0.95);
-}
-
-.btn-primary {
-background: var(--md-sys-color-primary);
-color: var(--md-sys-color-on-primary);
-}
-
-.btn-secondary {
-background: var(--md-sys-color-secondary-container);
-color: var(--md-sys-color-on-secondary-container);
-}
-
-.btn-error {
-background: var(--md-sys-color-error-container);
-color: var(--md-sys-color-on-error-container);
-}
-
-.btn-sm {
-padding: 6px 12px;
-font-size: 12px;
-border-radius: 12px;
-}
-
-.output-section {
-background: #282A2C;
-padding: 20px;
-border-radius: 12px;
-}
-
-.canvas-wrapper {
-margin-top: 16px;
-background: #000;
-border-radius: 8px;
-overflow: auto;
-display: flex;
-justify-content: center;
-padding: 10px;
-}
-
-canvas {
-max-width: 100%;
-height: auto;
-}
-
-/* Compression Results List */
-.compression-list {
-display: flex;
-flex-direction: column;
-gap: 12px;
-margin-top: 16px;
-}
-
-.comp-item {
-display: flex;
-align-items: center;
-background: #333537;
-padding: 10px;
-border-radius: 8px;
-gap: 12px;
-}
-
-.comp-thumb {
-width: 50px;
-height: 50px;
-border-radius: 6px;
-object-fit: cover;
-background: #000;
-}
-
-.comp-info {
-flex: 1;
-display: flex;
-flex-direction: column;
-gap: 2px;
-}
-
-.comp-name {
-font-size: 14px;
-font-weight: 500;
-color: #fff;
-overflow: hidden;
-text-overflow: ellipsis;
-white-space: nowrap;
-max-width: 200px;
-}
-
-.comp-stats {
-font-size: 12px;
-color: var(--md-sys-color-primary);
-}
-
-.comp-stats span {
-color: var(--md-sys-color-on-surface-variant);
-text-decoration: line-through;
-margin-right: 6px;
-}
-
-.hidden {
-display: none !important;
-}
-</style>
-
-<script>
-if ("serviceWorker" in navigator) {
-window.addEventListener("load", () => {
-navigator.serviceWorker.register("sw.js")
-.then(() => console.log("PWA Service Worker registered"))
-.catch(err => console.error("SW failed", err));
-});
-}
-</script>
+  .hidden {
+    display: none !important;
+  }
+  </style>
 </head>
 
 <body>
-<div class="container">
-<div class="app-bar">
-<h1 class="app-bar-title"><i class="fa-solid fa-photo-film"></i> Pro Image Studio</h1>
-<div class="app-bar-subtitle">
-Advanced Image Processing
-</div>
-<div class="mode-switcher">
-<button class="mode-btn active" onclick="switchMode('combine')" id="btnCombineMode">Combiner</button>
-<button class="mode-btn" onclick="switchMode('compress')" id="btnCompressMode">Compressor</button>
-</div>
-</div>
+  <!-- Collapsing Scroll-Driven Header -->
+  <header class="app-header" id="appHeader">
+    <div class="header-inner" id="headerInner">
+      <div class="hdr-logo" id="hdrLogo" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="4" width="56" height="56" rx="18" fill="var(--primaryContainer)" stroke="var(--primary)" stroke-width="2.5"/>
+          <rect x="14" y="18" width="22" height="22" rx="6" fill="var(--primary)" fill-opacity="0.9"/>
+          <rect x="28" y="24" width="22" height="22" rx="6" fill="var(--secondary)" stroke="var(--onPrimary)" stroke-width="2.5"/>
+          <circle cx="23" cy="26" r="2.8" fill="var(--onPrimary)"/>
+          <path d="M32 41L37.5 34.5L41.5 38.5L44.5 35L47 41H32Z" fill="var(--onSecondary)"/>
+        </svg>
+      </div>
+      <h1 class="hdr-title" id="hdrTitle">Pro Image Studio</h1>
+    </div>
+  </header>
+  <div class="header-spacer" aria-hidden="true"></div>
 
-<div class="content">
-<div class="image-management">
-<div class="control-group">
-<label class="control-label">Add Images</label>
-<input type="file" id="fileInput" multiple accept="image/*" class="file-input-custom">
-</div>
-<div id="imageList" class="image-list"></div>
-</div>
+  <main>
+    <!-- Status Message Banner -->
+    <div id="statusBanner" class="status-banner ok hidden" role="status" aria-live="polite">
+      <svg id="statusIcon" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.1 14.3L6.6 12l1.4-1.4 2.9 2.9 5.9-5.9 1.4 1.4-7.3 7.3Z"/></svg>
+      <span id="statusText"></span>
+    </div>
 
-<div class="controls-grid">
-<div class="control-group" id="orientationGroup">
-<label class="control-label">Orientation</label>
-<select id="orientation">
-<option value="horizontal">Horizontal (Side by Side)</option>
-<option value="vertical">Vertical (Stacked)</option>
-</select>
-</div>
-<div class="control-group">
-<label class="control-label">Format</label>
-<select id="format">
-<option value="image/jpeg">JPEG</option>
-<option value="image/png">PNG</option>
-<option value="image/webp">WebP</option>
-</select>
-</div>
-<div class="control-group">
-<label class="control-label">Quality (<span id="qVal">0.90</span>)</label>
-<input type="range" id="quality" min="0.1" max="1" step="0.05" value="0.90">
-</div>
-<div class="control-group">
-<label class="control-label">Max Dimension (px)</label>
-<input type="number" id="maxDim" value="8096">
-</div>
-</div>
+    <!-- STUDIO TAB (Combiner & Compressor) -->
+    <section id="studioPanel" class="tab-panel">
+      <!-- Upload Card -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <svg viewBox="0 0 24 24"><path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2ZM8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-4.5Z"/></svg>
+            Images
+          </h2>
+          <span class="card-subtitle" id="imageCount">0 selected</span>
+        </div>
 
-<div class="button-row" style="display:flex; gap:12px; margin-bottom:24px; flex-wrap:wrap;">
-<button id="processBtn" class="btn btn-primary"><i class="fa-solid fa-layer-group"></i> Combine All</button>
-<button id="reverseBtn" class="btn btn-secondary"><i class="fa-solid fa-retweet"></i> Reverse Order</button>
-<button id="clearBtn" class="btn btn-error"><i class="fa-solid fa-trash"></i> Clear All</button>
+        <label class="drop-zone" id="dropZone" for="fileInput">
+          <input type="file" id="fileInput" multiple accept="image/*" />
+          <div class="drop-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4a7.5 7.5 0 0 0-6.64 4.04A6 6 0 0 0 6 20h13a5 5 0 0 0 .35-9.96ZM14 13v4h-4v-4H7l5-5 5 5h-3Z"/></svg>
+          </div>
+          <span class="drop-title">Tap or drop images here</span>
+          <span class="drop-hint">JPEG, PNG, WebP — processed locally on device</span>
+        </label>
 
-<a id="downloadBtn" class="btn btn-primary hidden" style="background: var(--md-sys-color-tertiary); color: var(--md-sys-color-on-tertiary);">
-<i class="fa-solid fa-download"></i> <span id="downloadBtnText">Download Result</span>
-</a>
-</div>
+        <div id="imageList" class="image-list"></div>
+      </div>
 
-<div class="output-section">
-<div style="display:flex; justify-content:space-between; align-items:center;">
-<span style="font-weight:500;" id="outputTitle">Output Preview</span>
-<span id="outputInfo" style="font-size:12px; opacity:0.7;">No output yet</span>
-</div>
+      <!-- Controls Card -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <svg viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3ZM3 5v2h10V5H3Zm10 16v-2h8v-2h-8v-2h-2v6h2ZM7 9v2H3v2h4v2h2V9H7Zm14 4v-2H11v2h10Zm-6-4h2V7h4V5h-4V3h-2v6Z"/></svg>
+            <span id="controlsTitle">Combine Settings</span>
+          </h2>
+        </div>
 
-<div id="combinerOutput" class="canvas-wrapper">
-<canvas id="canvas"></canvas>
-</div>
+        <div class="controls-grid">
+          <div class="control-group" id="orientationGroup">
+            <label class="control-label" for="orientation">Orientation</label>
+            <div class="select-wrap">
+              <select id="orientation">
+                <option value="horizontal">Horizontal (Side by Side)</option>
+                <option value="vertical">Vertical (Stacked)</option>
+              </select>
+            </div>
+          </div>
 
-<div id="compressorOutput" class="compression-list hidden">
-</div>
-</div>
-</div>
-</div>
+          <div class="control-group">
+            <label class="control-label" for="format">Output Format</label>
+            <div class="select-wrap">
+              <select id="format">
+                <option value="image/jpeg">JPEG</option>
+                <option value="image/png">PNG</option>
+                <option value="image/webp">WebP</option>
+              </select>
+            </div>
+          </div>
 
-<script>
-// State
-let imagesArray = [];
-let currentMode = 'combine'; // 'combine' or 'compress'
+          <div class="control-group">
+            <label class="control-label" for="quality">
+              <span>Quality</span>
+              <span class="value-pill" id="qVal">0.90</span>
+            </label>
+            <div class="slider-wrap">
+              <input type="range" class="m3-slider" id="quality" min="0.1" max="1" step="0.05" value="0.90" />
+            </div>
+          </div>
 
-// Cache for compressed files to be zipped
-let compressedCache = [];
+          <div class="control-group">
+            <label class="control-label" for="maxDim">Max Dimension (px)</label>
+            <input type="number" id="maxDim" value="8096" min="100" max="16384" />
+          </div>
+        </div>
 
-// DOM Elements
-const fileInput = document.getElementById('fileInput');
-const imageList = document.getElementById('imageList');
-const canvas = document.getElementById('canvas');
-const ctx = canvas.getContext('2d');
+        <div class="button-row">
+          <button id="processBtn" class="btn btn-primary" type="button">
+            <svg viewBox="0 0 24 24"><path d="M11.99 18.54l-7.37-5.73L3 14.07l9 7 9-7-1.63-1.27-7.38 5.74ZM12 16l7.36-5.73L21 9l-9-7-9 7 1.63 1.27L12 16Z"/></svg>
+            <span id="processBtnText">Combine All</span>
+          </button>
+          <button id="reverseBtn" class="btn btn-secondary" type="button">
+            <svg viewBox="0 0 24 24"><path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3ZM21 9l-3.99-4v3H10v2h7.01v3L21 9Z"/></svg>
+            Reverse
+          </button>
+          <button id="clearBtn" class="btn btn-error" type="button">
+            <svg viewBox="0 0 24 24"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12ZM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4Z"/></svg>
+            Clear
+          </button>
+        </div>
 
-const processBtn = document.getElementById('processBtn');
-const reverseBtn = document.getElementById('reverseBtn');
-const clearBtn = document.getElementById('clearBtn');
-const downloadBtn = document.getElementById('downloadBtn');
-const downloadBtnText = document.getElementById('downloadBtnText');
+        <a id="downloadBtn" class="btn btn-tonal-primary hidden" href="#">
+          <svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2ZM19 9h-4V3H9v6H5l7 7 7-7Z"/></svg>
+          <span id="downloadBtnText">Download Result</span>
+        </a>
+      </div>
 
-const qualityInput = document.getElementById('quality');
-const qValDisplay = document.getElementById('qVal');
-const orientationGroup = document.getElementById('orientationGroup');
-const combinerOutput = document.getElementById('combinerOutput');
-const compressorOutput = document.getElementById('compressorOutput');
-const outputInfo = document.getElementById('outputInfo');
+      <!-- Output Card -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5ZM12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10Zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg>
+            Output Preview
+          </h2>
+          <span class="card-subtitle" id="outputInfo">No output yet</span>
+        </div>
 
-// filename extract
-function getFileNameWithoutExtension(file) {
-if (!file || !file.name) return "";
-return file.name.replace(/\.[^/.]+$/, "");
-}
+        <div id="combinerOutput" class="canvas-wrapper">
+          <canvas id="canvas"></canvas>
+          <div class="empty-state" id="combineEmpty">
+            <svg viewBox="0 0 24 24"><path d="M21 3H3v18h18V3Zm-2 16H5V5h14v14ZM8 15l2.5-3.2 1.8 2.2 2.5-3.2L18 15H8Z"/></svg>
+            <span>Add 2 or more images and tap Combine All</span>
+          </div>
+        </div>
 
-// --- Mode Switching ---
-window.switchMode = function(mode) {
-currentMode = mode;
+        <div id="compressorOutput" class="compression-list hidden"></div>
+      </div>
+    </section>
 
-// UI Toggles
-document.getElementById('btnCombineMode').className = `mode-btn ${mode === 'combine' ? 'active': ''}`;
-document.getElementById('btnCompressMode').className = `mode-btn ${mode === 'compress' ? 'active': ''}`;
+    <!-- ABOUT TAB -->
+    <section id="aboutPanel" class="tab-panel hidden">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-6h2v6Zm0-8h-2V7h2v2Z"/></svg>
+            About Pro Image Studio
+          </h2>
+          <span class="value-pill">M3 Edition</span>
+        </div>
+        <div class="about-feature-list">
+          <div class="feature-tile">
+            <svg viewBox="0 0 24 24"><path d="M11.99 18.54l-7.37-5.73L3 14.07l9 7 9-7-1.63-1.27-7.38 5.74ZM12 16l7.36-5.73L21 9l-9-7-9 7 1.63 1.27L12 16Z"/></svg>
+            <div>
+              <strong>Image Combiner</strong>
+              <span>Stitch multiple images horizontally or vertically with automatic aspect-ratio matching and custom output resolution.</span>
+            </div>
+          </div>
+          <div class="feature-tile">
+            <svg viewBox="0 0 24 24"><path d="M4 12h16v2H4v-2Zm7-8h2v4h3l-4 4-4-4h3V4Zm2 16h-2v-4H8l4-4 4 4h-3v4Z"/></svg>
+            <div>
+              <strong>Batch Compressor &amp; ZIP</strong>
+              <span>Compress multiple images to JPEG, PNG, or WebP, compare file sizes side by side, and download individually or as a ZIP archive.</span>
+            </div>
+          </div>
+          <div class="feature-tile">
+            <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4Zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8Z"/></svg>
+            <div>
+              <strong>100% On-Device Privacy</strong>
+              <span>Every image is processed locally in your browser using Canvas APIs. Nothing is ever uploaded to any server.</span>
+            </div>
+          </div>
+        </div>
+      </div>
 
-if (mode === 'combine') {
-orientationGroup.classList.remove('hidden');
-reverseBtn.classList.remove('hidden');
-processBtn.innerHTML = '<i class="fa-solid fa-layer-group"></i> Combine All';
-combinerOutput.classList.remove('hidden');
-compressorOutput.classList.add('hidden');
-downloadBtnText.textContent = "Download Result";
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02A9.56 9.56 0 0 1 12 6.8c.85 0 1.7.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.7-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+            Developer
+          </h2>
+        </div>
+        <a class="dev-card" href="https://github.com/BR1JM0H4N" target="_blank" rel="noopener noreferrer">
+          <div class="dev-avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02A9.56 9.56 0 0 1 12 6.8c.85 0 1.7.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.7-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+          </div>
+          <div class="dev-meta">
+            <div class="dev-label">GitHub Profile</div>
+            <div class="dev-handle">BR1JM0H4N</div>
+            <div class="dev-url">https://github.com/BR1JM0H4N</div>
+          </div>
+          <div class="dev-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7ZM5 5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6h-2v6H5V7h6V5H5Z"/></svg>
+          </div>
+        </a>
+      </div>
+    </section>
+  </main>
 
-// Hide DL button initially in combine mode until processed
-downloadBtn.classList.add('hidden');
-} else {
-orientationGroup.classList.add('hidden');
-reverseBtn.classList.add('hidden');
-processBtn.innerHTML = '<i class="fa-solid fa-compress"></i> Compress All';
-combinerOutput.classList.add('hidden');
-compressorOutput.classList.remove('hidden');
-downloadBtnText.textContent = "Download All (ZIP)";
+  <!-- Central Reusable Progress Popover Modal -->
+  <div class="pg-overlay" id="pgOverlay" role="dialog" aria-modal="true" aria-labelledby="pgTitle">
+    <div class="pg-modal">
+      <h3 class="pg-title" id="pgTitle">Processing…</h3>
+      <p class="pg-detail" id="pgDetail">Preparing images</p>
+      <div class="pg-pct" id="pgPct">0%</div>
+      <div class="pg-bar" id="pgBar" role="progressbar" aria-label="Progress"
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="ldr-glowing-progress-bar" id="pgGlow" aria-hidden="true"><span></span></div>
+      </div>
+    </div>
+  </div>
 
-// In compress mode, only show if we have cached files
-if (compressedCache.length > 0) {
-downloadBtn.classList.remove('hidden');
-} else {
-downloadBtn.classList.add('hidden');
-}
-}
+  <!-- Fixed M3 Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Primary Navigation">
+    <div class="bottom-nav-inner">
+      <button class="nav-item active" id="navCombine" type="button" onclick="switchMode('combine')">
+        <span class="nav-pill">
+          <svg viewBox="0 0 24 24"><path d="M11.99 18.54l-7.37-5.73L3 14.07l9 7 9-7-1.63-1.27-7.38 5.74ZM12 16l7.36-5.73L21 9l-9-7-9 7 1.63 1.27L12 16Z"/></svg>
+        </span>
+        <span class="nav-label">Combiner</span>
+      </button>
 
-// Reset output text
-outputInfo.textContent = 'Ready to process';
-};
+      <button class="nav-item" id="navCompress" type="button" onclick="switchMode('compress')">
+        <span class="nav-pill">
+          <svg viewBox="0 0 24 24"><path d="M4 12h16v2H4v-2Zm7-8h2v4h3l-4 4-4-4h3V4Zm2 16h-2v-4H8l4-4 4 4h-3v4Z"/></svg>
+        </span>
+        <span class="nav-label">Compressor</span>
+      </button>
 
-// --- File Management ---
-fileInput.addEventListener('change', (e) => {
-const files = Array.from(e.target.files);
-imagesArray = [...imagesArray, ...files];
-renderThumbnails();
-fileInput.value = '';
-resetOutputs();
-});
+      <button class="nav-item" id="navAbout" type="button" onclick="switchMode('about')">
+        <span class="nav-pill">
+          <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-6h2v6Zm0-8h-2V7h2v2Z"/></svg>
+        </span>
+        <span class="nav-label">About</span>
+      </button>
+    </div>
+  </nav>
 
-function renderThumbnails() {
-imageList.innerHTML = '';
-imagesArray.forEach((file, index) => {
-const wrapper = document.createElement('div');
-wrapper.className = 'image-item';
+  <script>
+  // ===== COLLAPSING SCROLL-DRIVEN HEADER =====
+  (function initCollapsingHeader() {
+    const header = document.getElementById('appHeader');
+    const inner = document.getElementById('headerInner');
+    const logo = document.getElementById('hdrLogo');
+    const title = document.getElementById('hdrTitle');
+    const styleRoot = getComputedStyle(document.documentElement);
+    const hdrBg = styleRoot.getPropertyValue('--surfaceContainerHigh').trim();
+    const shadowCol = styleRoot.getPropertyValue('--surfaceContainerLowest').trim();
 
-const img = document.createElement('img');
-img.src = URL.createObjectURL(file);
+    let ticking = false;
+    function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
+    function lerp(a, b, t) { return a + (b - a) * t; }
 
-const rmv = document.createElement('button');
-rmv.className = 'remove-btn';
-rmv.innerHTML = '<i class="fa-solid fa-xmark"></i>';
-rmv.onclick = () => {
-imagesArray.splice(index, 1);
-renderThumbnails();
-resetOutputs();
-};
+    function updateHeader() {
+      ticking = false;
+      const p = clamp(window.scrollY / 90, 0, 1);
+      const safeTop = parseFloat(getComputedStyle(header).paddingTop) || 0;
+      const h = lerp(168, 64, p);
+      header.style.height = (h + safeTop) + 'px';
 
-wrapper.appendChild(img);
-wrapper.appendChild(rmv);
-imageList.appendChild(wrapper);
-});
-}
+      const w = inner.clientWidth || window.innerWidth;
+      const tW = title.offsetWidth || 180;
+      const tH = title.offsetHeight || 28;
+      const logoSize = 64;
 
-// --- Controls ---
-qualityInput.oninput = () => qValDisplay.textContent = qualityInput.value;
+      // Expanded: stacked vertically centered
+      const expLogoX = (w - logoSize) / 2;
+      const expLogoY = 30;
+      const expTitleScale = 1;
+      const expTitleX = (w - tW) / 2;
+      const expTitleY = 108;
 
-reverseBtn.onclick = () => {
-imagesArray.reverse();
-renderThumbnails();
-resetOutputs();
-};
+      // Collapsed: single centered horizontal row
+      const colLogoScale = 0.56;
+      const colLogoSize = logoSize * colLogoScale;
+      const colTitleScale = 0.78;
+      const colTitleW = tW * colTitleScale;
+      const gap = 10;
+      const rowW = colLogoSize + gap + colTitleW;
+      const rowStartX = (w - rowW) / 2;
+      const colLogoX = rowStartX;
+      const colLogoY = (64 - colLogoSize) / 2;
+      const colTitleX = rowStartX + colLogoSize + gap;
+      const colTitleY = (64 - tH * colTitleScale) / 2;
 
-clearBtn.onclick = () => {
-imagesArray = [];
-renderThumbnails();
-resetOutputs();
-ctx.clearRect(0, 0, canvas.width, canvas.height);
-canvas.width = canvas.height = 0;
-};
+      const lx = lerp(expLogoX, colLogoX, p);
+      const ly = lerp(expLogoY, colLogoY, p);
+      const ls = lerp(1, colLogoScale, p);
+      logo.style.transform = `translate3d(${lx}px, ${ly}px, 0) scale(${ls})`;
 
-function resetOutputs() {
-downloadBtn.classList.add('hidden');
-downloadBtn.removeAttribute('href'); // Clear link
-downloadBtn.removeAttribute('download');
+      const tx = lerp(expTitleX, colTitleX, p);
+      const ty = lerp(expTitleY, colTitleY, p);
+      const ts = lerp(expTitleScale, colTitleScale, p);
+      title.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${ts})`;
 
-compressorOutput.innerHTML = '';
-compressedCache = []; // Clear zip cache
-outputInfo.textContent = 'No output yet';
-}
+      header.style.background = `color-mix(in srgb, var(--surfaceContainerHigh) ${Math.round(p * 100)}%, transparent)`;
+      header.style.boxShadow = `0 10px 30px color-mix(in srgb, var(--surfaceContainerLowest) ${Math.round(p * 55)}%, transparent)`;
+    }
 
-function loadImage(file) {
-return new Promise((res) => {
-const img = new Image();
-img.onload = () => res(img);
-img.src = URL.createObjectURL(file);
-});
-}
+    function onScroll() {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(updateHeader);
+      }
+    }
 
-function formatBytes(bytes) {
-if (bytes === 0) return '0 Bytes';
-const k = 1024;
-const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-const i = Math.floor(Math.log(bytes) / Math.log(k));
-return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-}
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', () => {
+      updateHeader();
+      fitBar();
+    });
+    updateHeader();
+  })();
 
-// --- Special Download Handler (ZIP support) ---
-downloadBtn.addEventListener('click', async (e) => {
-if (currentMode === 'compress') {
-e.preventDefault(); // Stop normal link behavior
-if (compressedCache.length === 0) return alert("No compressed images found.");
+  // ===== CENTRAL REUSABLE PROGRESS POPOVER =====
+  const pgOverlay = document.getElementById('pgOverlay');
+  const pgTitle = document.getElementById('pgTitle');
+  const pgDetail = document.getElementById('pgDetail');
+  const pgPct = document.getElementById('pgPct');
+  const bar  = document.getElementById('pgBar');
+  const glow = document.getElementById('pgGlow');
 
-const originalText = downloadBtnText.textContent;
-downloadBtnText.textContent = "Zipping...";
+  // Size the bar (6x its size value) so it fits its container
+  function fitBar() {
+    const s = Math.max(24, Math.min(48, Math.floor((bar.clientWidth - 8) / 6)));
+    glow.style.setProperty('--ldr-size', s + 'px');
+  }
 
-try {
-const zip = new JSZip();
-compressedCache.forEach(file => {
-zip.file(file.name, file.blob);
-});
+  // Real progress: done / total drives both the fill and the glowing head
+  function setProgress(done, total, detailText) {
+    const frac = total > 0 ? Math.min(1, Math.max(0, done / total)) : 0;
+    const pct = Math.round(frac * 100);
+    glow.style.setProperty('--p', frac.toFixed(4));
+    bar.setAttribute('aria-valuenow', String(pct));
+    pgPct.textContent = pct + '%';
+    if (typeof detailText === 'string') pgDetail.textContent = detailText;
+  }
 
-const content = await zip.generateAsync({type: "blob"});
-const zipUrl = URL.createObjectURL(content);
+  // Reset before a new run (no animation on the jump back to 0)
+  function resetProgress(titleText, detailText) {
+    if (titleText) pgTitle.textContent = titleText;
+    pgDetail.textContent = detailText || 'Starting…';
+    pgPct.textContent = '0%';
+    glow.classList.remove('done');
+    pgOverlay.classList.add('open');
+    fitBar();
+    glow.style.transition = 'none';
+    setProgress(0, 1);
+    void glow.offsetWidth;
+    glow.style.transition = '';
+  }
 
-// Trigger download
-const tempLink = document.createElement('a');
-tempLink.href = zipUrl;
-tempLink.download = "compressed_images.zip";
-tempLink.click();
+  // Call at 100%, then wait ~550ms before hiding the container
+  function finishProgress(detailText) {
+    setProgress(1, 1, detailText || 'Complete!');
+    glow.classList.add('done');
+    return new Promise(resolve => {
+      setTimeout(() => {
+        pgOverlay.classList.remove('open');
+        resolve();
+      }, 550);
+    });
+  }
 
-setTimeout(() => URL.revokeObjectURL(zipUrl), 1000);
-} catch(err) {
-console.error(err);
-alert("Error creating ZIP file");
-} finally {
-downloadBtnText.textContent = originalText;
-}
-}
-// In Combine mode, the href is already set, so we let the default <a> click happen
-});
+  function closeProgressNow() {
+    pgOverlay.classList.remove('open');
+  }
 
-// --- Main Logic ---
-// --- Main Logic ---
-processBtn.onclick = async () => {
-if (imagesArray.length === 0) return alert('Please add images first.');
+  // ===== STATUS BANNER =====
+  const statusBanner = document.getElementById('statusBanner');
+  const statusText = document.getElementById('statusText');
+  const statusIcon = document.getElementById('statusIcon');
+  let statusTimer = null;
 
-processBtn.disabled = true;
-const originalText = processBtn.innerHTML;
-processBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing...';
+  function showStatus(message, type = 'ok') {
+    clearTimeout(statusTimer);
+    statusBanner.className = `status-banner ${type}`;
+    statusText.textContent = message;
+    statusIcon.innerHTML = type === 'error'
+      ? '<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-2h2v2Zm0-4h-2V7h2v6Z"/>'
+      : '<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.1 14.3L6.6 12l1.4-1.4 2.9 2.9 5.9-5.9 1.4 1.4-7.3 7.3Z"/>';
+    statusTimer = setTimeout(() => {
+      statusBanner.classList.add('hidden');
+    }, 4500);
+  }
 
-try {
-const loadedImgs = await Promise.all(imagesArray.map(f => loadImage(f)));
-const maxDimLimit = parseInt(document.getElementById('maxDim').value) || 4096;
-const mime = document.getElementById('format').value;
-const q = parseFloat(qualityInput.value);
+  // ===== APP STATE =====
+  let imagesArray = [];
+  let currentMode = 'combine'; // 'combine', 'compress', or 'about'
+  let compressedCache = [];
 
-if (currentMode === 'combine') {
-// --- COMBINER MODE ---
-if (imagesArray.length < 2) {
-alert('Combiner requires at least 2 images.');
-throw new Error('Not enough images');
-}
+  // DOM Elements
+  const fileInput = document.getElementById('fileInput');
+  const dropZone = document.getElementById('dropZone');
+  const imageList = document.getElementById('imageList');
+  const imageCount = document.getElementById('imageCount');
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+  const combineEmpty = document.getElementById('combineEmpty');
 
-const isHoriz = document.getElementById('orientation').value === 'horizontal';
-let totalWidth = 0,
-totalHeight = 0;
-const drawData = [];
+  const studioPanel = document.getElementById('studioPanel');
+  const aboutPanel = document.getElementById('aboutPanel');
+  const controlsTitle = document.getElementById('controlsTitle');
 
-// Layout calc
-if (isHoriz) {
-const targetH = Math.max(...loadedImgs.map(i => i.height));
-loadedImgs.forEach(img => {
-const scale = targetH / img.height;
-const w = img.width * scale;
-drawData.push({ img, x: totalWidth, y: 0, w: w, h: targetH });
-totalWidth += w;
-totalHeight = targetH;
-});
-} else {
-const targetW = Math.max(...loadedImgs.map(i => i.width));
-loadedImgs.forEach(img => {
-const scale = targetW / img.width;
-const h = img.height * scale;
-drawData.push({ img, x: 0, y: totalHeight, w: targetW, h: h });
-totalHeight += h;
-totalWidth = targetW;
-});
-}
+  const processBtn = document.getElementById('processBtn');
+  const processBtnText = document.getElementById('processBtnText');
+  const reverseBtn = document.getElementById('reverseBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const downloadBtn = document.getElementById('downloadBtn');
+  const downloadBtnText = document.getElementById('downloadBtnText');
 
-// Scaling
-const finalScale = Math.min(1, maxDimLimit / Math.max(totalWidth, totalHeight));
-canvas.width = totalWidth * finalScale;
-canvas.height = totalHeight * finalScale;
+  const qualityInput = document.getElementById('quality');
+  const qValDisplay = document.getElementById('qVal');
+  const orientationGroup = document.getElementById('orientationGroup');
+  const combinerOutput = document.getElementById('combinerOutput');
+  const compressorOutput = document.getElementById('compressorOutput');
+  const outputInfo = document.getElementById('outputInfo');
 
-ctx.clearRect(0, 0, canvas.width, canvas.height);
-drawData.forEach(d => {
-ctx.drawImage(d.img, d.x * finalScale, d.y * finalScale, d.w * finalScale, d.h * finalScale);
-});
+  function getFileNameWithoutExtension(file) {
+    if (!file || !file.name) return '';
+    return file.name.replace(/\.[^/.]+$/, '');
+  }
 
-canvas.toBlob((blob) => {
-if (!blob) return;
-const url = URL.createObjectURL(blob);
+  function updateSliderFill() {
+    const min = parseFloat(qualityInput.min);
+    const max = parseFloat(qualityInput.max);
+    const val = parseFloat(qualityInput.value);
+    const pct = ((val - min) / (max - min)) * 100;
+    qualityInput.style.setProperty('--fill', pct.toFixed(2) + '%');
+    qValDisplay.textContent = val.toFixed(2);
+  }
 
-// Standard link behavior for single combined image
-downloadBtn.href = url;
-downloadBtn.download = `combined.${mime.split('/')[1]}`;
-downloadBtn.classList.remove('hidden');
-downloadBtnText.textContent = "Download Result";
+  // ===== MODE / NAV SWITCHING =====
+  window.switchMode = function(mode) {
+    currentMode = mode;
 
-outputInfo.textContent = `${Math.round(canvas.width)}×${Math.round(canvas.height)} px — ${formatBytes(blob.size)}`;
-}, mime, q);
+    document.getElementById('navCombine').classList.toggle('active', mode === 'combine');
+    document.getElementById('navCompress').classList.toggle('active', mode === 'compress');
+    document.getElementById('navAbout').classList.toggle('active', mode === 'about');
 
-} else {
-// --- COMPRESSOR MODE ---
-compressorOutput.innerHTML = '';
-compressedCache = []; // Reset ZIP cache
-let processedCount = 0;
+    if (mode === 'about') {
+      studioPanel.classList.add('hidden');
+      aboutPanel.classList.remove('hidden');
+      return;
+    }
 
-for (let i = 0; i < loadedImgs.length; i++) {
-const img = loadedImgs[i];
-const originalFile = imagesArray[i];
+    studioPanel.classList.remove('hidden');
+    aboutPanel.classList.add('hidden');
 
-// Canvas for single image
-const tempCanvas = document.createElement('canvas');
-let w = img.width;
-let h = img.height;
+    if (mode === 'combine') {
+      controlsTitle.textContent = 'Combine Settings';
+      orientationGroup.classList.remove('hidden');
+      reverseBtn.classList.remove('hidden');
+      processBtnText.textContent = 'Combine All';
+      combinerOutput.classList.remove('hidden');
+      compressorOutput.classList.add('hidden');
+      downloadBtnText.textContent = 'Download Result';
+      if (canvas.width > 0 && downloadBtn.getAttribute('href') && downloadBtn.getAttribute('href') !== '#') {
+        downloadBtn.classList.remove('hidden');
+      } else {
+        downloadBtn.classList.add('hidden');
+      }
+      outputInfo.textContent = canvas.width > 0 ? outputInfo.textContent : 'Ready to combine';
+    } else {
+      controlsTitle.textContent = 'Compress Settings';
+      orientationGroup.classList.add('hidden');
+      reverseBtn.classList.add('hidden');
+      processBtnText.textContent = 'Compress All';
+      combinerOutput.classList.add('hidden');
+      compressorOutput.classList.remove('hidden');
+      downloadBtnText.textContent = 'Download All (ZIP)';
+      if (compressedCache.length > 0) {
+        downloadBtn.classList.remove('hidden');
+      } else {
+        downloadBtn.classList.add('hidden');
+      }
+      outputInfo.textContent = compressedCache.length > 0
+        ? `${compressedCache.length} compressed`
+        : 'Ready to compress';
+    }
+  };
 
-// Resize logic
-if (w > maxDimLimit || h > maxDimLimit) {
-const ratio = w / h;
-if (w > h) { w = maxDimLimit; h = maxDimLimit / ratio; } else { h = maxDimLimit; w = maxDimLimit * ratio; }
-}
+  // ===== FILE MANAGEMENT & DRAG-DROP =====
+  window.addFiles = function (files) {
+    const valid = Array.from(files).filter(f => f.type.startsWith('image/'));
+    if (valid.length === 0) {
+      showStatus('No valid image files found.', 'error');
+      return;
+    }
+    imagesArray = [...imagesArray, ...valid];
+    renderThumbnails();
+    resetOutputs();
+    showStatus(`Added ${valid.length} image${valid.length > 1 ? 's' : ''}.`, 'ok');
+  }
 
-tempCanvas.width = w;
-tempCanvas.height = h;
-const tCtx = tempCanvas.getContext('2d');
-tCtx.drawImage(img, 0, 0, w, h);
+  fileInput.addEventListener('change', (e) => {
+    if (e.target.files.length) addFiles(e.target.files);
+    fileInput.value = '';
+  });
 
-// Compress and Render Item
-await new Promise(resolve => {
-tempCanvas.toBlob(blob => {
-const url = URL.createObjectURL(blob);
-const ext = mime.split('/')[1];
-const nameOrg = getFileNameWithoutExtension(originalFile);
-const finalFilename = `compressed-${nameOrg}.${ext}`;
+  ['dragenter', 'dragover'].forEach(ev => {
+    dropZone.addEventListener(ev, (e) => {
+      e.preventDefault();
+      dropZone.classList.add('dragover');
+    });
+  });
+  ['dragleave', 'drop'].forEach(ev => {
+    dropZone.addEventListener(ev, (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+    });
+  });
+  dropZone.addEventListener('drop', (e) => {
+    if (e.dataTransfer && e.dataTransfer.files.length) {
+      addFiles(e.dataTransfer.files);
+    }
+  });
 
-// STORE IN CACHE FOR ZIP
-compressedCache.push({
-name: finalFilename,
-blob: blob
-});
+  function renderThumbnails() {
+    imageList.innerHTML = '';
+    imageCount.textContent = `${imagesArray.length} selected`;
+    imagesArray.forEach((file, index) => {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'image-item';
 
-// --- NEW LOGIC START ---
-// Check if size increased
-const isLarger = blob.size > originalFile.size;
-// Use theme error color if larger
-const sizeStyle = isLarger ? 'color: var(--md-sys-color-error);': '';
-// --- NEW LOGIC END ---
+      const img = document.createElement('img');
+      img.src = URL.createObjectURL(file);
+      img.alt = file.name;
 
-const item = document.createElement('div');
-item.className = 'comp-item';
-item.innerHTML = `
-<img src="${url}" class="comp-thumb">
-<div class="comp-info">
-<div class="comp-name">${originalFile.name}</div>
-<div class="comp-stats">
-<span>${formatBytes(originalFile.size)}</span>
-<b style="${sizeStyle}">
-${formatBytes(blob.size)}
-${isLarger ? '<i class="fa-solid fa-arrow-up"></i>': '<i class="fa-solid fa-arrow-down"></i>'}
-<br> (${Math.round(w)}×${Math.round(h)} px)
-</b>
-</div>
-</div>
-<a href="${url}" download="${finalFilename}" class="btn btn-sm btn-primary">
-<i class="fa-solid fa-download"></i> Save
-</a>
-`;
-compressorOutput.appendChild(item);
-resolve();
-}, mime, q);
-});
-processedCount++;
-}
+      const badge = document.createElement('span');
+      badge.className = 'image-badge';
+      badge.textContent = String(index + 1);
 
-outputInfo.textContent = `Processed ${processedCount} images successfully`;
+      const rmv = document.createElement('button');
+      rmv.type = 'button';
+      rmv.className = 'remove-btn';
+      rmv.setAttribute('aria-label', `Remove ${file.name}`);
+      rmv.innerHTML = '<svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/></svg>';
+      rmv.onclick = () => {
+        imagesArray.splice(index, 1);
+        renderThumbnails();
+        resetOutputs();
+      };
 
-// SHOW MAIN BUTTON AS ZIP DOWNLOAD
-downloadBtn.href = "#"; // Placeholder
-downloadBtnText.textContent = "Download All (ZIP)";
-downloadBtn.classList.remove('hidden');
-}
+      wrapper.appendChild(img);
+      wrapper.appendChild(badge);
+      wrapper.appendChild(rmv);
+      imageList.appendChild(wrapper);
+    });
+  }
 
-} catch (err) {
-console.error(err);
-alert('Error processing images.');
-} finally {
-processBtn.disabled = false;
-processBtn.innerHTML = originalText;
-}
-};
+  // ===== CONTROLS =====
+  qualityInput.addEventListener('input', updateSliderFill);
+  updateSliderFill();
 
-// Init default text
-switchMode('combine');
+  reverseBtn.onclick = () => {
+    if (imagesArray.length < 2) return;
+    imagesArray.reverse();
+    renderThumbnails();
+    resetOutputs();
+    showStatus('Image order reversed.', 'ok');
+  };
 
-</script>
-<script src="installer.js"></script>
+  clearBtn.onclick = () => {
+    imagesArray = [];
+    renderThumbnails();
+    resetOutputs();
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    canvas.width = canvas.height = 0;
+    combineEmpty.classList.remove('hidden');
+    showStatus('All images cleared.', 'ok');
+  };
+
+  function resetOutputs() {
+    downloadBtn.classList.add('hidden');
+    downloadBtn.removeAttribute('href');
+    downloadBtn.removeAttribute('download');
+    compressorOutput.innerHTML = '';
+    compressedCache = [];
+    outputInfo.textContent = 'No output yet';
+    if (canvas.width === 0) combineEmpty.classList.remove('hidden');
+  }
+
+  function loadImage(file) {
+    return new Promise((res, rej) => {
+      const img = new Image();
+      img.onload = () => res(img);
+      img.onerror = () => rej(new Error(`Failed to load ${file.name}`));
+      img.src = URL.createObjectURL(file);
+    });
+  }
+
+  function formatBytes(bytes) {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  }
+
+  // ===== DOWNLOAD HANDLER (ZIP SUPPORT WITH PROGRESS POPOVER) =====
+  downloadBtn.addEventListener('click', async (e) => {
+    if (currentMode !== 'compress') return;
+    e.preventDefault();
+    if (compressedCache.length === 0) {
+      showStatus('No compressed images found.', 'error');
+      return;
+    }
+
+    resetProgress('Creating ZIP Archive', `Packing ${compressedCache.length} images…`);
+    try {
+      const zip = new JSZip();
+      compressedCache.forEach(file => {
+        zip.file(file.name, file.blob);
+      });
+
+      const content = await zip.generateAsync({ type: 'blob' }, (metadata) => {
+        setProgress(metadata.percent, 100, `Compressing ZIP… ${Math.round(metadata.percent)}%`);
+      });
+
+      const zipUrl = URL.createObjectURL(content);
+      const tempLink = document.createElement('a');
+      tempLink.href = zipUrl;
+      tempLink.download = 'compressed_images.zip';
+      tempLink.click();
+      setTimeout(() => URL.revokeObjectURL(zipUrl), 1500);
+
+      await finishProgress('ZIP download started!');
+      showStatus('Downloaded compressed_images.zip.', 'ok');
+    } catch (err) {
+      console.error(err);
+      closeProgressNow();
+      showStatus('Error creating ZIP file.', 'error');
+    }
+  });
+
+  // ===== MAIN PROCESS HANDLER =====
+  processBtn.onclick = async () => {
+    if (imagesArray.length === 0) {
+      showStatus('Please add images first.', 'error');
+      return;
+    }
+    if (currentMode === 'combine' && imagesArray.length < 2) {
+      showStatus('Combiner requires at least 2 images.', 'error');
+      return;
+    }
+
+    processBtn.disabled = true;
+    const isCombine = currentMode === 'combine';
+    resetProgress(
+      isCombine ? 'Combining Images' : 'Compressing Images',
+      `Loading ${imagesArray.length} image${imagesArray.length > 1 ? 's' : ''}…`
+    );
+
+    try {
+      const totalSteps = imagesArray.length * 2;
+      const loadedImgs = [];
+      for (let i = 0; i < imagesArray.length; i++) {
+        const img = await loadImage(imagesArray[i]);
+        loadedImgs.push(img);
+        setProgress(i + 1, totalSteps, `Loaded ${i + 1} of ${imagesArray.length}`);
+      }
+
+      const maxDimLimit = parseInt(document.getElementById('maxDim').value, 10) || 4096;
+      const mime = document.getElementById('format').value;
+      const q = parseFloat(qualityInput.value);
+
+      if (isCombine) {
+        const isHoriz = document.getElementById('orientation').value === 'horizontal';
+        let totalWidth = 0;
+        let totalHeight = 0;
+        const drawData = [];
+
+        if (isHoriz) {
+          const targetH = Math.max(...loadedImgs.map(i => i.height));
+          loadedImgs.forEach(img => {
+            const scale = targetH / img.height;
+            const w = img.width * scale;
+            drawData.push({ img, x: totalWidth, y: 0, w, h: targetH });
+            totalWidth += w;
+            totalHeight = targetH;
+          });
+        } else {
+          const targetW = Math.max(...loadedImgs.map(i => i.width));
+          loadedImgs.forEach(img => {
+            const scale = targetW / img.width;
+            const h = img.height * scale;
+            drawData.push({ img, x: 0, y: totalHeight, w: targetW, h });
+            totalHeight += h;
+            totalWidth = targetW;
+          });
+        }
+
+        const finalScale = Math.min(1, maxDimLimit / Math.max(totalWidth, totalHeight));
+        canvas.width = Math.round(totalWidth * finalScale);
+        canvas.height = Math.round(totalHeight * finalScale);
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        drawData.forEach((d, idx) => {
+          ctx.drawImage(d.img, d.x * finalScale, d.y * finalScale, d.w * finalScale, d.h * finalScale);
+          setProgress(imagesArray.length + idx + 1, totalSteps, `Drawing layer ${idx + 1} of ${drawData.length}`);
+        });
+
+        combineEmpty.classList.add('hidden');
+
+        await new Promise((resolve) => {
+          canvas.toBlob((blob) => {
+            if (!blob) return resolve();
+            const url = URL.createObjectURL(blob);
+            downloadBtn.href = url;
+            downloadBtn.download = `combined.${mime.split('/')[1]}`;
+            downloadBtn.classList.remove('hidden');
+            downloadBtnText.textContent = 'Download Result';
+            outputInfo.textContent = `${canvas.width}×${canvas.height} px — ${formatBytes(blob.size)}`;
+            resolve();
+          }, mime, q);
+        });
+
+        await finishProgress('Combined image ready!');
+        showStatus(`Combined ${imagesArray.length} images successfully.`, 'ok');
+      } else {
+        compressorOutput.innerHTML = '';
+        compressedCache = [];
+        let processedCount = 0;
+
+        for (let i = 0; i < loadedImgs.length; i++) {
+          const img = loadedImgs[i];
+          const originalFile = imagesArray[i];
+
+          const tempCanvas = document.createElement('canvas');
+          let w = img.width;
+          let h = img.height;
+
+          if (w > maxDimLimit || h > maxDimLimit) {
+            const ratio = w / h;
+            if (w > h) {
+              w = maxDimLimit;
+              h = maxDimLimit / ratio;
+            } else {
+              h = maxDimLimit;
+              w = maxDimLimit * ratio;
+            }
+          }
+
+          tempCanvas.width = Math.round(w);
+          tempCanvas.height = Math.round(h);
+          tempCanvas.getContext('2d').drawImage(img, 0, 0, tempCanvas.width, tempCanvas.height);
+
+          await new Promise((resolve) => {
+            tempCanvas.toBlob((blob) => {
+              const url = URL.createObjectURL(blob);
+              const ext = mime.split('/')[1];
+              const nameOrg = getFileNameWithoutExtension(originalFile);
+              const finalFilename = `compressed-${nameOrg}.${ext}`;
+
+              compressedCache.push({ name: finalFilename, blob });
+
+              const isLarger = blob.size > originalFile.size;
+              const item = document.createElement('div');
+              item.className = 'comp-item';
+              item.innerHTML = `
+                <img src="${url}" class="comp-thumb" alt="${originalFile.name}">
+                <div class="comp-info">
+                  <div class="comp-name">${originalFile.name}</div>
+                  <div class="comp-stats">
+                    <span class="comp-old">${formatBytes(originalFile.size)}</span>
+                    <span class="comp-new ${isLarger ? 'larger' : ''}">
+                      ${formatBytes(blob.size)} ${isLarger ? '↑' : '↓'}
+                    </span>
+                    <span>(${tempCanvas.width}×${tempCanvas.height} px)</span>
+                  </div>
+                </div>
+                <a href="${url}" download="${finalFilename}" class="btn btn-sm btn-primary">
+                  <svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2ZM19 9h-4V3H9v6H5l7 7 7-7Z"/></svg>
+                  Save
+                </a>
+              `;
+              compressorOutput.appendChild(item);
+              resolve();
+            }, mime, q);
+          });
+
+          processedCount++;
+          setProgress(
+            imagesArray.length + processedCount,
+            totalSteps,
+            `Compressed ${processedCount} of ${loadedImgs.length}`
+          );
+        }
+
+        outputInfo.textContent = `Processed ${processedCount} image${processedCount > 1 ? 's' : ''}`;
+        downloadBtn.href = '#';
+        downloadBtnText.textContent = 'Download All (ZIP)';
+        downloadBtn.classList.remove('hidden');
+
+        await finishProgress('All images compressed!');
+        showStatus(`Compressed ${processedCount} image${processedCount > 1 ? 's' : ''} successfully.`, 'ok');
+      }
+    } catch (err) {
+      console.error(err);
+      closeProgressNow();
+      showStatus('Error processing images.', 'error');
+    } finally {
+      processBtn.disabled = false;
+    }
+  };
+
+  // Init default view
+  switchMode('combine');
+  </script>
 </body>
 </html>
